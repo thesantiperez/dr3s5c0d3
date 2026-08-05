@@ -7,6 +7,9 @@ referral partners.
 Built with Next.js 15 (App Router, server actions), TypeScript, Prisma 7, and
 PostgreSQL.
 
+**→ [SETUP.md](SETUP.md) is the step-by-step guide to getting it running,
+creating your login, and importing your existing pipeline.**
+
 ---
 
 ## What it does
@@ -44,6 +47,14 @@ of it actually funds.
 Approval → Clear to Close → Closing → Funded`
 
 Moving a loan to Funded closes it out and marks the borrower a past client.
+
+### Access
+
+Every route requires a login. Sessions are a signed JWT in an httpOnly,
+SameSite=Lax cookie, checked in middleware on the edge so no page renders for a
+signed-out visitor. Passwords are hashed with scrypt (Node built-in — nothing
+native to compile). There is no public sign-up: accounts are created with
+`npm run create-user`.
 
 ---
 
@@ -111,22 +122,32 @@ For production: `npm run build && npm run start`.
 | `npm run db:push` | Push the schema without creating a migration |
 | `npm run db:seed` | Load demo data (clears existing rows first) |
 | `npm run db:studio` | Prisma Studio, a GUI over the data |
+| `npm run create-user` | Create or reset a login account |
+| `npm run import` | Bulk import clients and loans from CSV — see [SETUP.md](SETUP.md) |
 
 ---
 
 ## Layout
 
 ```
+data/                  CSV templates for bulk import
 prisma/
   schema.prisma        Data model
   migrations/          Generated SQL migrations
   seed.ts              Demo data
 prisma.config.ts       Prisma 7 CLI config — holds the migration connection URL
+scripts/
+  create-user.ts       Create or reset a login account
+  import.ts            CSV import for clients and loans
 src/
+  middleware.ts        Requires a session on every route but /login
   app/                 Routes: dashboard, pipeline, loans, clients, tasks, partners
   components/          UI and client components (forms, inline status pickers)
   lib/
     db.ts              Prisma client, via the pg driver adapter
+    auth.ts            Server-side session lookup
+    session.ts         JWT sign/verify (edge-safe — no Node or Prisma imports)
+    password.ts        scrypt hashing
     templates.ts       Step and document checklist templates per loan type/program
     constants.ts       Stage/status labels and colours
     format.ts          Currency, dates, LTV, monthly payment
@@ -160,11 +181,15 @@ adds anything missing and leaves completed work alone.
 - `ssnLast4` holds only the last four digits — full SSNs are deliberately not
   stored.
 
-## Before putting real client data in this
+## Handling real borrower data
 
-This app has **no authentication** — anyone who can reach the URL can read and
-edit everything. It is built to run privately (locally, or behind whatever access
-control your host provides). Add an auth layer before exposing it publicly or
-putting real borrower information in it, and note that mortgage files carry
-non-public personal information with real regulatory obligations around how it
-is stored and who can see it.
+Login is required on every route, passwords are hashed, and only the last four
+digits of an SSN are ever stored. Beyond that, mortgage files carry non-public
+personal information with real regulatory obligations, so:
+
+- Keep `AUTH_SECRET` and `DATABASE_URL` out of version control (`.env` is
+  gitignored) and rotate them if either leaks.
+- Give each person their own account rather than sharing one.
+- Make sure your database provider has backups on — Supabase does by default.
+- There is no audit trail of who *viewed* what, only of what changed. If your
+  compliance requirements need read auditing, that has to be added.

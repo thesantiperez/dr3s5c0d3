@@ -169,15 +169,28 @@ enum ActivityType {
 // Models
 // ---------------------------------------------------------------------------
 
+enum UserRole {
+  ADMIN
+  LOAN_OFFICER
+}
+
 /// Loan officers / staff at the brokerage. Loans and tasks are assigned to them.
+/// These are also the login accounts — see src/lib/auth.ts.
 model User {
-  id        String   @id @default(cuid())
-  name      String
-  email     String   @unique
-  phone     String?
-  title     String?
-  nmlsId    String?
-  active    Boolean  @default(true)
+  id     String @id @default(cuid())
+  name   String
+  email  String @unique
+  phone  String?
+  title  String?
+  nmlsId String?
+  active Boolean @default(true)
+
+  /// scrypt hash — never the password itself. Null means the account cannot
+  /// log in yet (e.g. a colleague added for assignment before they have access).
+  passwordHash String?
+  role         UserRole @default(LOAN_OFFICER)
+  lastLoginAt  DateTime?
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 

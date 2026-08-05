@@ -29,6 +29,12 @@ yarn-error.log*
 .env*.local
 !.env.example
 
+# Import files hold real borrower data (names, income, SSN last 4).
+# Only the blank templates belong in version control.
+/data/*
+!/data/*.template.csv
+!/data/README.md
+
 # typescript
 *.tsbuildinfo
 

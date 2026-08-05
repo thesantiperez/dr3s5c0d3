@@ -11,7 +11,9 @@
     "db:migrate": "prisma migrate dev",
     "db:seed": "tsx prisma/seed.ts",
     "db:studio": "prisma studio",
-    "db:reset": "prisma migrate reset --force"
+    "db:reset": "prisma migrate reset --force",
+    "create-user": "tsx scripts/create-user.ts",
+    "import": "tsx scripts/import.ts"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"
@@ -21,6 +23,7 @@
     "@prisma/client": "^7.9.1",
     "date-fns": "^4.4.0",
     "dotenv": "^17.4.2",
+    "jose": "^6.2.8",
     "next": "^15.5.22",
     "pg": "^8.22.0",
     "react": "^19.2.8",

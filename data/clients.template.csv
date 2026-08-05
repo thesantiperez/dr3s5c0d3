@@ -1,0 +1,3 @@
+first_name,last_name,email,phone,alt_phone,status,date_of_birth,ssn_last4,marital_status,street,city,state,zip,employer,job_title,years_employed,annual_income,monthly_debts,credit_score,first_time_buyer,preferred_contact,referral_partner,background
+Jane,Doe,jane.doe@example.com,5035550100,,ACTIVE,1985-06-12,1234,Married,12 Elm St,Portland,OR,97201,Acme Health,Nurse,6,145000,1200,748,no,Text,Sofia Rivera,Upsizing from a condo. Wants to stay under $4200/mo.
+John,Smith,john.smith@example.com,5035550111,,LEAD,,,,,Salem,OR,97302,Self-employed,Owner,9,180000,2000,705,yes,Email,,Needs 2 years of business returns.
