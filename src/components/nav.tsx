@@ -1,0 +1,96 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useState } from "react";
+
+const LINKS = [
+  { href: "/", label: "Dashboard" },
+  { href: "/pipeline", label: "Pipeline" },
+  { href: "/loans", label: "Loans" },
+  { href: "/clients", label: "Clients" },
+  { href: "/tasks", label: "Tasks" },
+  { href: "/partners", label: "Partners" },
+];
+
+function isActive(pathname: string, href: string) {
+  return href === "/" ? pathname === "/" : pathname.startsWith(href);
+}
+
+export function Nav() {
+  const pathname = usePathname();
+  const [open, setOpen] = useState(false);
+
+  return (
+    <header className="no-print sticky top-0 z-30 border-b border-slate-200 bg-white/90 backdrop-blur">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+        <Link href="/" className="flex items-center gap-2.5">
+          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-600 text-sm font-bold text-white">
+            M
+          </span>
+          <span className="text-sm font-semibold tracking-tight text-slate-900">
+            Mortgage CRM
+          </span>
+        </Link>
+
+        <nav className="hidden items-center gap-1 md:flex">
+          {LINKS.map((link) => (
+            <Link
+              key={link.href}
+              href={link.href}
+              className={`rounded-lg px-3 py-1.5 text-sm font-medium transition ${
+                isActive(pathname, link.href)
+                  ? "bg-blue-50 text-blue-700"
+                  : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+              }`}
+            >
+              {link.label}
+            </Link>
+          ))}
+        </nav>
+
+        <div className="hidden md:block">
+          <Link href="/loans/new" className="btn-primary">
+            New Loan
+          </Link>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setOpen((value) => !value)}
+          className="btn-secondary md:hidden"
+          aria-expanded={open}
+          aria-label="Toggle navigation"
+        >
+          Menu
+        </button>
+      </div>
+
+      {open ? (
+        <nav className="border-t border-slate-200 bg-white px-4 py-2 md:hidden">
+          {LINKS.map((link) => (
+            <Link
+              key={link.href}
+              href={link.href}
+              onClick={() => setOpen(false)}
+              className={`block rounded-lg px-3 py-2 text-sm font-medium ${
+                isActive(pathname, link.href)
+                  ? "bg-blue-50 text-blue-700"
+                  : "text-slate-600 hover:bg-slate-100"
+              }`}
+            >
+              {link.label}
+            </Link>
+          ))}
+          <Link
+            href="/loans/new"
+            onClick={() => setOpen(false)}
+            className="mt-2 block rounded-lg bg-blue-600 px-3 py-2 text-center text-sm font-medium text-white"
+          >
+            New Loan
+          </Link>
+        </nav>
+      ) : null}
+    </header>
+  );
+}
