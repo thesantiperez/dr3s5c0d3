@@ -1,185 +1,187 @@
 # Getting the CRM running
 
-Two paths. Pick one.
+**You do not need a terminal, Node, or any developer tools.** The whole thing
+can be done in a browser in about 20 minutes, across three free accounts:
+GitHub (already have it), Supabase (the database), Vercel (the hosting).
 
-- **[Path A — hosted](#path-a--hosted-vercel--supabase)**: a real URL you can open
-  from your phone or office. ~20 minutes, free tier is fine.
-- **[Path B — your own computer](#path-b--your-own-computer)**: fastest to try,
-  but only works on that machine while it is running.
+Steps in order:
 
-Either way, the last two steps are the same: **create your login**, then
-**import your loans**.
+1. [Create the database](#1-create-the-database-supabase)
+2. [Get your connection string](#2-get-your-connection-string) ← the bit people get stuck on
+3. [Create the tables](#3-create-the-tables)
+4. [Deploy the site](#4-deploy-the-site-vercel)
+5. [Create your login](#5-create-your-login)
+6. [Load your loans](#6-load-your-loans)
 
 ---
 
-## Path A — hosted (Vercel + Supabase)
+## 1. Create the database (Supabase)
 
-### 1. Create the database (Supabase)
+1. Go to [supabase.com](https://supabase.com) → **Start your project** → sign in
+   with GitHub.
+2. **New project**.
+3. Fill in:
+   - **Name** — anything, e.g. `mortgage-crm`
+   - **Database Password** — click Generate, then **copy it somewhere safe now**.
+     You need it in the next step and Supabase will not show it again.
+   - **Region** — whichever is closest to you.
+4. **Create new project**, then wait ~2 minutes while it provisions.
 
-1. Go to [supabase.com](https://supabase.com) → sign up → **New project**.
-2. Give it a name, set a database password, pick a region near you.
-   **Save that password** — you need it in a moment.
-3. Wait for provisioning (~2 min).
-4. Go to **Project Settings → Database → Connection string → URI**. You will
-   copy two versions of this:
-   - **Transaction pooler** (port `6543`) → this is your `DATABASE_URL`
-   - **Session/direct** (port `5432`) → this is your `DIRECT_URL`
+---
 
-   Replace `[YOUR-PASSWORD]` in both with the password from step 2.
+## 2. Get your connection string
 
-### 2. Deploy the app (Vercel)
+In your project, click the **Connect** button in the top bar. A panel opens
+showing several connection strings. You want the ones under **Connection
+string**, and specifically these two:
+
+| Which one | Looks like | Use it for |
+| --- | --- | --- |
+| **Transaction pooler** | `...pooler.supabase.com:6543/postgres` | `DATABASE_URL` |
+| **Session pooler** | `...pooler.supabase.com:5432/postgres` | `DIRECT_URL` |
+
+Copy both. In each one, replace `[YOUR-PASSWORD]` with the database password
+from step 1 — including deleting the square brackets.
+
+So a finished `DATABASE_URL` looks something like:
+
+```
+postgresql://postgres.abcdefghijklm:MyRealPassword123@aws-0-us-west-1.pooler.supabase.com:6543/postgres
+```
+
+### Why those two and not the "Direct connection"
+
+The panel also offers **Direct connection** (`db.<ref>.supabase.co:5432`). Do
+not use it here — it is IPv6-only unless you buy the IPv4 add-on, and Vercel
+cannot reach it. Both pooler options are IPv4 and work everywhere.
+
+The two poolers do different jobs: the **transaction** pooler (6543) is built
+for serverless apps that open and close connections constantly, which is exactly
+how this app runs on Vercel. The **session** pooler (5432) holds a normal
+long-lived connection, which is what database migrations need — the transaction
+pooler cannot run them.
+
+> **Tip:** if you only manage to get one, use the transaction pooler for
+> `DATABASE_URL`. `DIRECT_URL` is optional and only matters if you later change
+> the database structure.
+
+---
+
+## 3. Create the tables
+
+Your database is empty. Fill it in without installing anything:
+
+1. In Supabase, open **SQL Editor** in the left sidebar.
+2. Open [`supabase-schema.sql`](supabase-schema.sql) from this repository and
+   copy the whole file.
+3. Paste it into the SQL Editor and press **Run**.
+
+You should see a success message. Under **Table Editor** you will now have
+`Loan`, `Client`, `LoanMilestone`, `LoanDocument`, `Task`, `Note`,
+`ReferralPartner`, `Activity`, and `User`.
+
+Run this once. Running it twice is harmless but will show errors about types
+already existing — nothing is deleted either way.
+
+---
+
+## 4. Deploy the site (Vercel)
 
 1. Go to [vercel.com](https://vercel.com) → sign up with GitHub.
 2. **Add New → Project** → import this repository.
-3. Before clicking Deploy, open **Environment Variables** and add three:
+3. Expand **Environment Variables** and add three:
 
    | Name | Value |
    | --- | --- |
-   | `DATABASE_URL` | the pooler URI (port 6543). Add `?pgbouncer=true` on the end |
-   | `DIRECT_URL` | the direct URI (port 5432) |
+   | `DATABASE_URL` | the transaction pooler string (port 6543) |
+   | `DIRECT_URL` | the session pooler string (port 5432) |
    | `AUTH_SECRET` | a long random string — see below |
 
-   Generate `AUTH_SECRET` by running `openssl rand -base64 32` in a terminal, or
-   use any random 40+ character string. It signs your login cookie; keep it
-   private, and note that changing it later signs everyone out.
+   For `AUTH_SECRET`, use any random 40+ characters. Mash the keyboard, or use
+   a password generator. It signs your login cookie, so keep it private — and
+   note that changing it later signs everyone out.
 
-4. Click **Deploy**.
-
-### 3. Create the database tables
-
-The app is deployed but the database is still empty. On your computer, with
-[Node.js 20+](https://nodejs.org) installed:
-
-```bash
-git clone <this repository>
-cd <repository>
-npm install
-
-cp .env.example .env
-```
-
-Open `.env` and paste in the same three values you gave Vercel. Then:
-
-```bash
-npx prisma migrate deploy
-```
-
-That creates every table. You only do this once (and again whenever the schema
-changes).
-
-Now skip to [Create your login](#create-your-login).
+4. **Deploy**, and wait for it to finish.
 
 ---
 
-## Path B — your own computer
+## 5. Create your login
 
-You need [Node.js 20+](https://nodejs.org) and PostgreSQL.
+Open your new Vercel URL. Because no account exists yet, it takes you straight
+to a **setup page**. Enter your name, email, and a password (at least 10
+characters with a letter and a number).
 
-```bash
-git clone <this repository>
-cd <repository>
-npm install
+That is your account. The setup page closes itself permanently the moment it is
+used, so nobody else can walk in through it.
 
-cp .env.example .env
-```
+Every page requires signing in. To add a colleague later, see
+[Adding more people](#adding-more-people).
 
-Edit `.env`:
-
-```
-DATABASE_URL="postgresql://postgres:postgres@localhost:5432/mortgage_crm?schema=public"
-AUTH_SECRET="paste-a-long-random-string-here"
-```
-
-Then create the database and tables, and start it:
-
-```bash
-createdb mortgage_crm
-npx prisma migrate deploy
-npm run dev
-```
-
-It runs at <http://localhost:3000>.
-
-> Don't want to install PostgreSQL? Create a free Supabase project (Path A,
-> step 1) and use its connection string here instead. Everything else is the same.
+**If the setup page says it cannot reach the database**, it will tell you which
+of the two likely causes applies — usually the SQL from step 3 was not run, or
+`[YOUR-PASSWORD]` was left in the connection string.
 
 ---
 
-## Create your login
+## 6. Load your loans
 
-There is no public sign-up — accounts are made deliberately, from the command
-line:
+Send the export from your LOS and it can be loaded for you. To do it yourself,
+you will need Node installed — this is the one step that still uses a terminal.
 
-```bash
-npm run create-user
-```
-
-It asks for your email, name, and password (minimum 10 characters, with a letter
-and a number). Run it again for each person at the brokerage who needs access.
-
-You can now sign in. Every page requires a login; signed-out visitors are sent
-to the sign-in screen.
-
-To reset a forgotten password, run `npm run create-user` again with the same
-email and confirm the reset prompt.
-
----
-
-## Import your loans and clients
-
-Two CSV files. Templates with the exact column names are in `data/`:
+Templates with the exact columns are in `data/`:
 
 - `data/clients.template.csv`
 - `data/loans.template.csv`
 
-Copy them, fill in your data (Excel and Google Sheets both export CSV), and run:
+Copy them, fill them in (Excel and Google Sheets both export CSV), and run:
 
 ```bash
+npm install
+npm run import -- --clients data/clients.csv --loans data/loans.csv --dry-run
 npm run import -- --clients data/clients.csv --loans data/loans.csv
 ```
 
-Add `--dry-run` first to see what it would do without writing anything.
+`--dry-run` shows what would happen without writing anything.
 
 ### What actually matters
 
 **Only these are required:**
 
 - Clients: `first_name`, `last_name`
-- Loans: `borrower_email` **or** `borrower_name` (must match a client you
+- Loans: `borrower_email` **or** `borrower_name` (matching a client you
   imported), plus `stage`
 
-Everything else is optional — leave any column blank and the field is simply
-empty in the app. You can fill it in later through the UI.
+Everything else is optional. Leave a column blank and the field is simply empty
+in the app — fill it in later through the UI.
 
 **Import clients before loans**, since loans link to borrowers by email or name.
 
-### Stage names it understands
+### Names it understands
 
-The `stage` column accepts the real names or common shorthand — `CTC`,
-`Clear to Close`, and `clear-to-close` all work, as do `UW`/`Underwriting`,
-`Conditions`/`Conditional Approval`, `Closed`/`Funded`, `Pre-Qual`/`Pre-Approval`.
-Anything it cannot place lands in **Lead** and is listed in the summary at the
-end of the run, so nothing fails silently.
+`stage` accepts real names or shorthand: `CTC`, `Clear to Close`, `UW`,
+`Underwriting`, `Conditions`, `Closed`, `Pre-Qual`. Same for `loan_type`
+(`Refi`, `Cash Out`, `Purchase`, `HELOC`) and `loan_program` (`Conv`, `FHA`,
+`VA`, `Jumbo`, `Non-QM`, `Bank Statement`).
 
-Same for `loan_type` (`Refi`, `Cash Out`, `Purchase`, `HELOC`) and
-`loan_program` (`Conv`, `FHA`, `VA`, `Jumbo`, `Non-QM`, `Bank Statement`).
+Anything it cannot place goes to **Lead** and is listed in a summary at the end
+of the run — nothing fails silently.
 
-### What the import does for you
+### What it does for you
 
-For each loan it generates the full closing checklist and document list based on
-the loan type and program, then **marks every step from earlier stages
-complete** — so a file you import at Underwriting already shows its Lead through
-Processing steps ticked off, and its progress bars are meaningful straight away.
+Each loan gets its full closing checklist and document list generated from its
+type and program, with **every step from already-passed stages marked
+complete**. A loan imported at Underwriting arrives showing Lead through
+Processing ticked off, so the progress bars mean something immediately.
 
 Set `self_employed` to `yes` on a row to add business returns, a P&L, and
-business bank statements to that file's document list.
+business bank statements to that file.
 
 ### Re-running it
 
-Safe. Clients match on email; loans match on `loan_number` if you supply one, or
-otherwise on borrower + loan type + property address. Matches are **updated, not
-duplicated**, and a loan's checklist progress is never overwritten — so you can
-correct your spreadsheet and re-import without losing work.
+Safe. Clients match on email; loans match on `loan_number` if present, otherwise
+borrower + loan type + property address. Matches are **updated, not
+duplicated**, and checklist progress you have recorded is never overwritten — so
+you can fix your spreadsheet and import again without losing work.
 
 ---
 
@@ -187,29 +189,56 @@ correct your spreadsheet and re-import without losing work.
 
 | Task | How |
 | --- | --- |
-| Add a loan | **New Loan** button, top right |
+| Add a loan | **New Loan**, top right |
 | Move a loan's stage | The dropdown on any pipeline card, or on the loan page |
-| Tick off a step or document | Checkbox / status dropdown on the loan page |
+| Tick off a step or document | Click its ✓/✗ icon |
+| See what a loan is waiting on | **What's missing**, at the top of the loan page |
 | Log a call or update | **Updates & notes** on the loan page |
 | See what needs attention | Dashboard |
-| Add a colleague | `npm run create-user` |
-| Change your password | Account (initials, top right) |
+| Change your password | Account (your initials, top right) |
+
+### Reading the marks
+
+| Mark | Meaning |
+| --- | --- |
+| Green ✓ | Done |
+| Red ✗ | Missing |
+| Amber ◷ | Waiting on someone else |
+| Blue half-ring | In progress |
+| Dashed grey ring | Not started |
+
+---
+
+## Adding more people
+
+Account creation is deliberately not exposed on the web. To add someone, from a
+terminal with the repository and a `.env` containing your `DATABASE_URL`:
+
+```bash
+npm run create-user
+```
+
+It asks for their email, name, and password. The same command resets a
+forgotten password — run it again with the same email and confirm.
 
 ---
 
 ## Troubleshooting
 
-**"AUTH_SECRET is missing or too short"** — set `AUTH_SECRET` to 32+ characters
-in `.env` (and in Vercel's environment variables), then restart.
+**Setup page says it cannot reach the database** — either the SQL in step 3 was
+not run, or `DATABASE_URL` is wrong. The page shows the underlying error.
 
-**"Can't reach database server"** — check `DATABASE_URL`. On Supabase, confirm
-you replaced `[YOUR-PASSWORD]` with the real password.
+**"AUTH_SECRET is missing or too short"** — set it to 40+ characters in Vercel's
+environment variables and redeploy.
 
-**Migrations fail on Supabase but the app works** — you are pointing migrations
-at the pooler. Set `DIRECT_URL` to the port-5432 connection string; PgBouncer
-cannot run the statements migrations need.
+**Deployed fine but every page errors** — usually `[YOUR-PASSWORD]` was left
+literally in the connection string. Fix it in Vercel → Settings → Environment
+Variables, then redeploy.
 
-**Everyone got signed out** — `AUTH_SECRET` changed. Set it back, or have people
+**Changing environment variables does nothing** — Vercel only picks them up on a
+new deployment. Go to Deployments → ⋯ → Redeploy.
+
+**Everyone got signed out** — `AUTH_SECRET` changed. Put it back, or have people
 sign in again.
 
 **Import says "no client matched"** — that borrower is not in the database yet.

@@ -81,7 +81,9 @@ Every route requires a login. Sessions are a signed JWT in an httpOnly,
 SameSite=Lax cookie, checked in middleware on the edge so no page renders for a
 signed-out visitor. Passwords are hashed with scrypt (Node built-in — nothing
 native to compile). There is no public sign-up: accounts are created with
-`npm run create-user`.
+`npm run create-user` — or, on a brand-new deployment with no accounts yet,
+the browser walks you through creating the first one at `/setup`, which then
+closes itself permanently.
 
 ---
 
@@ -125,8 +127,11 @@ npx prisma migrate deploy   # apply existing migrations
 npm run db:seed             # optional: demo data
 ```
 
-Use `npm run db:migrate` instead of `migrate deploy` when you are changing the
-schema and want a new migration generated.
+Use `npm run db:migrate` instead of `migrate deploy` when changing the schema.
+
+No terminal? Paste [`supabase-schema.sql`](supabase-schema.sql) into the
+Supabase SQL Editor instead — it creates everything and records the migrations
+as applied, so the CLI stays in sync if you use it later.
 
 ### 4. Run it
 

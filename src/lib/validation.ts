@@ -58,7 +58,17 @@ export const optionalId = z.preprocess(emptyToUndefined, z.string().optional());
 
 export type ActionResult =
   | { ok: true; message?: string }
-  | { ok: false; error: string; fieldErrors?: Record<string, string[]> };
+  | {
+      ok: false;
+      error: string;
+      fieldErrors?: Record<string, string[]>;
+      /**
+       * Non-secret values echoed back so a rejected form can be re-rendered
+       * with what the user typed. React resets uncontrolled inputs after a
+       * server action, so without this a failed submit loses everything.
+       */
+      values?: Record<string, string>;
+    };
 
 /** Turn a ZodError into something a form can render. */
 export function toFieldErrors(error: z.ZodError): Record<string, string[]> {

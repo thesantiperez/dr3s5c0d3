@@ -14,6 +14,10 @@ export async function middleware(request: NextRequest) {
     request.cookies.get(SESSION_COOKIE)?.value,
   );
 
+  // First-run setup guards itself by checking the database (middleware runs on
+  // the edge and cannot query Postgres), so it is simply let through here.
+  if (pathname === "/setup") return NextResponse.next();
+
   if (pathname === "/login") {
     // Already signed in — no reason to show the login form again.
     if (session) return NextResponse.redirect(new URL("/", request.url));

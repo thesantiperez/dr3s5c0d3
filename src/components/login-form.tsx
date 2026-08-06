@@ -13,6 +13,9 @@ export function LoginForm({ redirectTo }: { redirectTo?: string }) {
     null,
   );
 
+  // Keep the email across a failed attempt; React clears the form otherwise.
+  const kept = result && !result.ok ? result.values : undefined;
+
   return (
     <form action={formAction} className="space-y-4">
       <FormMessage result={result} />
@@ -24,6 +27,7 @@ export function LoginForm({ redirectTo }: { redirectTo?: string }) {
           name="email"
           type="email"
           autoComplete="username"
+          defaultValue={kept?.email ?? ""}
           required
           autoFocus
           className="field"
