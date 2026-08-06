@@ -18,20 +18,21 @@ const migrationUrl =
   process.env.POSTGRES_PRISMA_URL ||
   process.env.POSTGRES_URL;
 
-if (!migrationUrl) {
-  throw new Error(
-    "No database connection string found. Set DATABASE_URL in .env (copy .env.example), " +
-      "or connect a Supabase database through the Vercel marketplace.",
-  );
-}
-
 export default defineConfig({
   schema: "prisma/schema.prisma",
   migrations: {
     path: "prisma/migrations",
     seed: "tsx prisma/seed.ts",
   },
-  datasource: {
-    url: migrationUrl,
-  },
+  /**
+   * Only set when a URL is actually available.
+   *
+   * `prisma generate` — which runs during every build — needs the schema, not
+   * a database. Throwing or passing an empty datasource here breaks the build
+   * on hosts where the database is attached *after* the first deploy, which is
+   * exactly how Vercel + Supabase works. Commands that genuinely need a
+   * connection (migrate, db push, studio) still fail with their own clear
+   * message when it is missing.
+   */
+  ...(migrationUrl ? { datasource: { url: migrationUrl } } : {}),
 });
