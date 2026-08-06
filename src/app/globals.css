@@ -1,9 +1,48 @@
 @import "tailwindcss";
 
+/*
+ * Dark theme with a rose-tinted background.
+ *
+ * Status is always carried by SHAPE as well as colour — a green ✓, a red ✗, an
+ * amber ◷ — so state reads at a glance without decoding a palette. The pink
+ * accent is deliberately kept for interactive things (buttons, links, the
+ * current stage) so it never competes with the red used for "missing".
+ */
+
 @theme {
   --font-sans:
     ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue",
     Arial, sans-serif;
+
+  /* Rose-black surfaces, darkest first. */
+  --color-base-950: #100810;
+  --color-base-900: #170d16;
+  --color-base-850: #1e121c;
+  --color-base-800: #261823;
+  --color-base-750: #2f1e2b;
+  --color-base-700: #3a2535;
+  --color-base-600: #4d3346;
+  --color-base-500: #6b4a60;
+  --color-base-400: #a0879a;
+  --color-base-300: #c0a8b6;
+  --color-base-200: #ddccd6;
+  --color-base-50: #fdf5fa;
+
+  /* Pink — interactive and brand only. */
+  --color-accent-300: #f9a8d4;
+  --color-accent-400: #f472b6;
+  --color-accent-500: #ec4899;
+  --color-accent-600: #db2777;
+
+  /* Status. Bright on purpose: these must be unmissable. */
+  --color-go-400: #4ade80;
+  --color-go-500: #22c55e;
+  --color-stop-400: #f87171;
+  --color-stop-500: #ef4444;
+  --color-wait-400: #fbbf24;
+  --color-wait-500: #f59e0b;
+  --color-info-400: #60a5fa;
+  --color-info-500: #3b82f6;
 }
 
 html,
@@ -12,70 +51,153 @@ body {
 }
 
 body {
-  background-color: var(--color-slate-50);
-  color: var(--color-slate-900);
+  background-color: var(--color-base-950);
+  color: var(--color-base-50);
   -webkit-font-smoothing: antialiased;
 }
 
-/*
- * Base button, declared with @utility so the variants below can @apply it —
- * Tailwind v4 cannot @apply a class defined inside @layer components.
- */
-@utility btn {
-  @apply inline-flex items-center justify-center gap-1.5 rounded-lg px-3.5 py-2 text-sm
-    font-medium transition disabled:cursor-not-allowed disabled:opacity-60;
+/* Subtle rose glow behind the page so the dark is not flat. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  background:
+    radial-gradient(60rem 40rem at 15% -10%, rgba(236, 72, 153, 0.13), transparent 60%),
+    radial-gradient(50rem 35rem at 100% 0%, rgba(168, 85, 247, 0.08), transparent 55%);
 }
 
-/* Consistent field styling without repeating the class list on every input. */
+::selection {
+  background-color: var(--color-accent-500);
+  color: white;
+}
+
+/* Scrollbars that belong to the theme rather than the OS. */
+* {
+  scrollbar-color: var(--color-base-600) transparent;
+}
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+*::-webkit-scrollbar-thumb {
+  background-color: var(--color-base-600);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background-color: var(--color-base-500);
+}
+
+@utility btn {
+  @apply inline-flex items-center justify-center gap-1.5 rounded-lg px-3.5 py-2 text-sm
+    font-medium transition disabled:cursor-not-allowed disabled:opacity-50;
+}
+
 @layer components {
   .field {
-    @apply w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900
-      shadow-sm outline-none transition
-      placeholder:text-slate-400
-      focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20
-      disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-500;
+    @apply w-full rounded-lg border border-base-700 bg-base-900 px-3 py-2 text-sm
+      text-base-50 outline-none transition
+      placeholder:text-base-500
+      focus:border-accent-500 focus:ring-2 focus:ring-accent-500/30
+      disabled:cursor-not-allowed disabled:bg-base-850 disabled:text-base-500;
+  }
+
+  /* Native dropdown lists render in the OS palette; force ours. */
+  .field option,
+  select option {
+    background-color: #1e121c;
+    color: #fdf5fa;
   }
 
   .field-label {
-    @apply mb-1.5 block text-xs font-medium text-slate-600;
+    @apply mb-1.5 block text-xs font-medium tracking-wide text-base-300;
   }
 
   .btn-primary {
-    @apply btn bg-blue-600 text-white shadow-sm hover:bg-blue-700 active:bg-blue-800;
+    @apply btn bg-accent-500 text-white shadow-lg shadow-accent-500/25
+      hover:bg-accent-400 active:bg-accent-600;
   }
 
   .btn-secondary {
-    @apply btn border border-slate-300 bg-white text-slate-700 shadow-sm hover:bg-slate-50;
+    @apply btn border border-base-700 bg-base-850 text-base-200
+      hover:border-base-600 hover:bg-base-800 hover:text-base-50;
   }
 
   .btn-danger {
-    @apply btn border border-red-200 bg-white text-red-600 shadow-sm hover:bg-red-50;
+    @apply btn border border-stop-500/40 bg-stop-500/10 text-stop-400
+      hover:bg-stop-500/20;
   }
 
   .btn-ghost {
-    @apply btn text-slate-600 hover:bg-slate-100 hover:text-slate-900;
+    @apply btn text-base-300 hover:bg-base-800 hover:text-base-50;
   }
 
   .card {
-    @apply rounded-xl border border-slate-200 bg-white shadow-sm;
+    @apply rounded-xl border border-base-700/80 bg-base-850/80 shadow-xl shadow-black/25
+      backdrop-blur-sm;
   }
 
   .card-header {
-    @apply flex items-center justify-between gap-3 border-b border-slate-200 px-5 py-3.5;
+    @apply flex items-center justify-between gap-3 border-b border-base-700/80 px-5 py-3.5;
   }
 
   .card-title {
-    @apply text-sm font-semibold text-slate-900;
+    @apply text-sm font-semibold text-base-50;
+  }
+
+  /* Row that lights up on the left edge according to status. */
+  .row-go {
+    @apply border-l-2 border-go-500/70;
+  }
+  .row-stop {
+    @apply border-l-2 border-stop-500;
+  }
+  .row-wait {
+    @apply border-l-2 border-wait-500/80;
+  }
+  .row-idle {
+    @apply border-l-2 border-base-700;
   }
 }
 
-/* Hide the scrollbar on the pipeline board without losing scrollability. */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
+}
+
+/* Pull the eye to whatever is genuinely urgent. */
+@keyframes urgent-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.45);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(239, 68, 68, 0);
+  }
+}
+
+.pulse-urgent {
+  animation: urgent-pulse 2.2s ease-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pulse-urgent {
+    animation: none;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+  }
 }
 
 @media print {

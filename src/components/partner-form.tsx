@@ -81,12 +81,12 @@ function PartnerFields({ partner }: { partner?: PartnerValues }) {
           />
         </Field>
       </div>
-      <label className="mt-3 flex items-center gap-2 text-sm text-slate-700">
+      <label className="mt-3 flex items-center gap-2 text-sm text-base-200">
         <input
           type="checkbox"
           name="active"
           defaultChecked={partner?.active ?? true}
-          className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+          className="h-4 w-4 rounded border-base-700 text-accent-400 focus:ring-accent-500"
         />
         Active partner
       </label>

@@ -119,8 +119,8 @@ export default async function TasksPage({
                 href={`/tasks?${params.toString()}`}
                 className={`rounded-full px-3 py-1 text-xs font-medium ring-1 ring-inset transition ${
                   filter === option.value
-                    ? "bg-slate-900 text-white ring-slate-900"
-                    : "bg-white text-slate-600 ring-slate-300 hover:bg-slate-50"
+                    ? "bg-accent-500 text-white ring-accent-500"
+                    : "bg-base-850 text-base-300 ring-base-600 hover:bg-base-800/60"
                 }`}
               >
                 {option.label}
@@ -159,21 +159,21 @@ export default async function TasksPage({
         />
       ) : (
         <Card bodyClassName="p-0">
-          <ul className="divide-y divide-slate-100">
+          <ul className="divide-y divide-base-800">
             {tasks.map((task) => {
               const days = daysUntil(task.dueDate);
               const overdue = task.status !== "DONE" && days !== null && days < 0;
 
               return (
                 <li key={task.id} className="group flex items-start gap-3 px-5 py-3.5">
-                  <TaskCheckbox taskId={task.id} status={task.status} />
+                  <TaskCheckbox taskId={task.id} status={task.status} overdue={overdue} />
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <span
                         className={`text-sm font-medium ${
                           task.status === "DONE"
-                            ? "text-slate-400 line-through"
-                            : "text-slate-900"
+                            ? "text-base-500 line-through"
+                            : "text-base-50"
                         }`}
                       >
                         {task.title}
@@ -191,12 +191,12 @@ export default async function TasksPage({
                     </div>
 
                     {task.description ? (
-                      <p className="mt-0.5 text-xs text-slate-500">{task.description}</p>
+                      <p className="mt-0.5 text-xs text-base-400">{task.description}</p>
                     ) : null}
 
-                    <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500">
+                    <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-base-400">
                       {task.dueDate ? (
-                        <span className={overdue ? "font-medium text-red-600" : ""}>
+                        <span className={overdue ? "font-medium text-stop-400" : ""}>
                           Due {formatDate(task.dueDate)}
                           {task.status !== "DONE" ? ` (${relativeDays(task.dueDate)})` : ""}
                         </span>
@@ -208,7 +208,7 @@ export default async function TasksPage({
                           <span>·</span>
                           <Link
                             href={`/loans/${task.loan.id}`}
-                            className="text-blue-600 hover:underline"
+                            className="text-accent-400 hover:underline"
                           >
                             {task.loan.loanNumber}
                           </Link>
@@ -219,7 +219,7 @@ export default async function TasksPage({
                           <span>·</span>
                           <Link
                             href={`/clients/${task.client.id}`}
-                            className="text-blue-600 hover:underline"
+                            className="text-accent-400 hover:underline"
                           >
                             {fullName(task.client)}
                           </Link>

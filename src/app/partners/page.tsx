@@ -60,11 +60,11 @@ export default async function PartnersPage() {
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <h3 className="truncate text-sm font-medium text-slate-900">
+                    <h3 className="truncate text-sm font-medium text-base-50">
                       {partner.name}
                     </h3>
                     {partner.company ? (
-                      <p className="truncate text-xs text-slate-500">{partner.company}</p>
+                      <p className="truncate text-xs text-base-400">{partner.company}</p>
                     ) : null}
                   </div>
                   <Badge tone={partner.active ? "blue" : "slate"}>
@@ -72,33 +72,33 @@ export default async function PartnersPage() {
                   </Badge>
                 </div>
 
-                <dl className="mt-3 grid grid-cols-3 gap-2 border-t border-slate-100 pt-3">
+                <dl className="mt-3 grid grid-cols-3 gap-2 border-t border-base-800 pt-3">
                   <div>
-                    <dt className="text-[10px] tracking-wide text-slate-500 uppercase">
+                    <dt className="text-[10px] tracking-wide text-base-400 uppercase">
                       Referred
                     </dt>
-                    <dd className="text-sm font-semibold text-slate-900">
+                    <dd className="text-sm font-semibold text-base-50">
                       {partner.loans.length}
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-[10px] tracking-wide text-slate-500 uppercase">
+                    <dt className="text-[10px] tracking-wide text-base-400 uppercase">
                       Active
                     </dt>
-                    <dd className="text-sm font-semibold text-blue-600">{active}</dd>
+                    <dd className="text-sm font-semibold text-accent-400">{active}</dd>
                   </div>
                   <div>
-                    <dt className="text-[10px] tracking-wide text-slate-500 uppercase">
+                    <dt className="text-[10px] tracking-wide text-base-400 uppercase">
                       Funded
                     </dt>
-                    <dd className="text-sm font-semibold text-emerald-600">
+                    <dd className="text-sm font-semibold text-go-400">
                       {formatCurrency(fundedVolume, { compact: true })}
                     </dd>
                   </div>
                 </dl>
 
                 {partner.email || partner.phone ? (
-                  <p className="mt-2 truncate text-xs text-slate-400">
+                  <p className="mt-2 truncate text-xs text-base-500">
                     {partner.email ?? formatPhone(partner.phone)}
                   </p>
                 ) : null}

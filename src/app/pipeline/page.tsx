@@ -11,6 +11,7 @@ import {
 import { formatCurrency, formatDate, fullName, toNumber } from "@/lib/format";
 import { Badge, EmptyState, PageHeader } from "@/components/ui";
 import { StageMover } from "@/components/loan-widgets";
+import { MissingChip } from "@/components/blockers";
 import type { LoanStage } from "@/generated/prisma/enums";
 
 export const dynamic = "force-dynamic";
@@ -86,18 +87,18 @@ export default async function PipelinePage({
               <section
                 key={stage}
                 id={stage}
-                className="flex w-72 shrink-0 flex-col rounded-xl bg-slate-100/70"
+                className="flex w-72 shrink-0 flex-col rounded-xl bg-base-900/70"
               >
-                <header className="sticky top-0 rounded-t-xl bg-slate-100/95 px-3 py-3 backdrop-blur">
+                <header className="sticky top-0 rounded-t-xl bg-base-800/95 px-3 py-3 backdrop-blur">
                   <div className="flex items-center justify-between gap-2">
                     <Badge tone={meta.tone}>{meta.label}</Badge>
-                    <span className="text-xs font-medium tabular-nums text-slate-500">
+                    <span className="text-xs font-medium tabular-nums text-base-400">
                       {stageLoans.length}
                     </span>
                   </div>
-                  <p className="mt-1.5 text-xs text-slate-500">{meta.blurb}</p>
+                  <p className="mt-1.5 text-xs text-base-400">{meta.blurb}</p>
                   {stageVolume > 0 ? (
-                    <p className="mt-1 text-xs font-medium text-slate-600">
+                    <p className="mt-1 text-xs font-medium text-base-300">
                       {formatCurrency(stageVolume, { compact: true })}
                     </p>
                   ) : null}
@@ -105,7 +106,7 @@ export default async function PipelinePage({
 
                 <div className="flex-1 space-y-2 p-2">
                   {stageLoans.length === 0 ? (
-                    <p className="px-2 py-6 text-center text-xs text-slate-400">Empty</p>
+                    <p className="px-2 py-6 text-center text-xs text-base-500">Empty</p>
                   ) : (
                     stageLoans.map((loan) => {
                       const outstandingDocs = loan.documents.filter(
@@ -121,50 +122,69 @@ export default async function PipelinePage({
                       return (
                         <article
                           key={loan.id}
-                          className="rounded-lg border border-slate-200 bg-white p-3 shadow-sm transition hover:shadow-md"
+                          className="rounded-lg border border-base-700/80 bg-base-850 p-3 shadow-sm transition hover:shadow-md"
                         >
                           <Link href={`/loans/${loan.id}`} className="block">
-                            <h3 className="truncate text-sm font-medium text-slate-900">
+                            <h3 className="truncate text-sm font-medium text-base-50">
                               {fullName(loan.client)}
                             </h3>
-                            <p className="mt-0.5 text-xs text-slate-500">
+                            <p className="mt-0.5 text-xs text-base-400">
                               {loan.loanNumber} · {LOAN_TYPE_META[loan.loanType].short}
                             </p>
-                            <p className="mt-1.5 text-sm font-semibold text-slate-900">
+                            <p className="mt-1.5 text-sm font-semibold text-base-50">
                               {formatCurrency(loan.loanAmount)}
                             </p>
                             {loan.targetCloseDate ? (
-                              <p className="mt-0.5 text-xs text-slate-500">
+                              <p className="mt-0.5 text-xs text-base-400">
                                 Close {formatDate(loan.targetCloseDate)}
                               </p>
                             ) : null}
 
-                            <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                              {loan.status !== "ACTIVE" ? (
-                                <Badge
-                                  tone={
-                                    loan.status === "FUNDED"
-                                      ? "emerald"
-                                      : loan.status === "DENIED"
-                                        ? "red"
-                                        : "amber"
-                                  }
-                                >
-                                  {loan.status}
-                                </Badge>
-                              ) : null}
-                              {outstandingDocs > 0 ? (
-                                <Badge tone="amber">{outstandingDocs} docs</Badge>
-                              ) : null}
-                              {requiredSteps.length > 0 ? (
-                                <span className="text-xs text-slate-400">
-                                  {doneSteps}/{requiredSteps.length} steps
+                            <div className="mt-2">
+                              <div className="flex items-center gap-2">
+                                <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-base-800">
+                                  <div
+                                    className={`h-full rounded-full ${
+                                      doneSteps === requiredSteps.length
+                                        ? "bg-go-500"
+                                        : "bg-accent-500"
+                                    }`}
+                                    style={{
+                                      width: `${
+                                        requiredSteps.length > 0
+                                          ? Math.round(
+                                              (doneSteps / requiredSteps.length) * 100,
+                                            )
+                                          : 0
+                                      }%`,
+                                    }}
+                                  />
+                                </div>
+                                <span className="shrink-0 text-[10px] tabular-nums text-base-400">
+                                  {doneSteps}/{requiredSteps.length}
                                 </span>
-                              ) : null}
+                              </div>
+
+                              <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                                <MissingChip count={outstandingDocs} />
+                                {loan.status !== "ACTIVE" ? (
+                                  <Badge
+                                    tone={
+                                      loan.status === "FUNDED"
+                                        ? "emerald"
+                                        : loan.status === "DENIED"
+                                          ? "red"
+                                          : "amber"
+                                    }
+                                  >
+                                    {loan.status}
+                                  </Badge>
+                                ) : null}
+                              </div>
                             </div>
                           </Link>
 
-                          <div className="mt-2.5 border-t border-slate-100 pt-2">
+                          <div className="mt-2.5 border-t border-base-800 pt-2">
                             <StageMover loanId={loan.id} stage={loan.stage} />
                           </div>
                         </article>

@@ -33,8 +33,8 @@ export function PageHeader({
   return (
     <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-slate-900">{title}</h1>
-        {subtitle ? <div className="mt-1 text-sm text-slate-500">{subtitle}</div> : null}
+        <h1 className="text-2xl font-semibold tracking-tight text-base-50">{title}</h1>
+        {subtitle ? <div className="mt-1 text-sm text-base-300">{subtitle}</div> : null}
       </div>
       {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
     </div>
@@ -67,46 +67,60 @@ export function Card({
   );
 }
 
+const ACCENT_BORDER: Record<Tone, string> = {
+  slate: "border-l-base-600",
+  blue: "border-l-info-500",
+  indigo: "border-l-indigo-500",
+  violet: "border-l-violet-500",
+  amber: "border-l-wait-500",
+  orange: "border-l-orange-500",
+  emerald: "border-l-go-500",
+  red: "border-l-stop-500",
+  cyan: "border-l-cyan-500",
+  pink: "border-l-accent-500",
+};
+
 export function StatCard({
   label,
   value,
   hint,
   tone = "slate",
   href,
+  icon,
+  urgent = false,
 }: {
   label: string;
   value: ReactNode;
   hint?: ReactNode;
   tone?: Tone;
   href?: string;
+  icon?: ReactNode;
+  /** Draws attention with a pulsing ring — reserve for genuinely urgent counts. */
+  urgent?: boolean;
 }) {
   const body = (
     <>
-      <div className="text-xs font-medium tracking-wide text-slate-500 uppercase">
-        {label}
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-xs font-medium tracking-wide text-base-400 uppercase">
+          {label}
+        </span>
+        {icon}
       </div>
-      <div className="mt-2 text-2xl font-semibold text-slate-900">{value}</div>
-      {hint ? <div className="mt-1 text-xs text-slate-500">{hint}</div> : null}
+      <div className="mt-2 text-3xl font-semibold text-base-50">{value}</div>
+      {hint ? <div className="mt-1 text-xs text-base-400">{hint}</div> : null}
     </>
   );
 
-  const className = `card p-4 border-l-4 ${
-    {
-      slate: "border-l-slate-300",
-      blue: "border-l-blue-500",
-      indigo: "border-l-indigo-500",
-      violet: "border-l-violet-500",
-      amber: "border-l-amber-500",
-      orange: "border-l-orange-500",
-      emerald: "border-l-emerald-500",
-      red: "border-l-red-500",
-      cyan: "border-l-cyan-500",
-    }[tone]
+  const className = `card p-4 border-l-4 ${ACCENT_BORDER[tone]} ${
+    urgent ? "pulse-urgent" : ""
   }`;
 
   if (href) {
     return (
-      <Link href={href} className={`${className} transition hover:shadow-md`}>
+      <Link
+        href={href}
+        className={`${className} transition hover:border-base-600 hover:bg-base-800/60`}
+      >
         {body}
       </Link>
     );
@@ -114,7 +128,6 @@ export function StatCard({
   return <div className={className}>{body}</div>;
 }
 
-/** Label / value row used across the detail pages. */
 export function DetailRow({
   label,
   value,
@@ -126,8 +139,8 @@ export function DetailRow({
 }) {
   return (
     <div className={className}>
-      <dt className="text-xs font-medium text-slate-500">{label}</dt>
-      <dd className="mt-0.5 text-sm text-slate-900">{value ?? "—"}</dd>
+      <dt className="text-xs font-medium text-base-400">{label}</dt>
+      <dd className="mt-0.5 text-sm text-base-50">{value ?? "—"}</dd>
     </div>
   );
 }
@@ -142,10 +155,10 @@ export function EmptyState({
   action?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-lg border border-dashed border-slate-300 px-6 py-10 text-center">
-      <p className="text-sm font-medium text-slate-700">{title}</p>
+    <div className="flex flex-col items-center justify-center rounded-lg border border-dashed border-base-700 px-6 py-10 text-center">
+      <p className="text-sm font-medium text-base-200">{title}</p>
       {description ? (
-        <p className="mt-1 max-w-sm text-sm text-slate-500">{description}</p>
+        <p className="mt-1 max-w-sm text-sm text-base-400">{description}</p>
       ) : null}
       {action ? <div className="mt-4">{action}</div> : null}
     </div>
@@ -159,21 +172,25 @@ export function ProgressBar({
 }: {
   value: number;
   total: number;
-  tone?: "blue" | "emerald" | "amber";
+  tone?: "blue" | "emerald" | "amber" | "pink";
 }) {
   const pct = total > 0 ? Math.round((value / total) * 100) : 0;
   const barColor = {
-    blue: "bg-blue-500",
-    emerald: "bg-emerald-500",
-    amber: "bg-amber-500",
+    blue: "bg-info-500",
+    emerald: "bg-go-500",
+    amber: "bg-wait-500",
+    pink: "bg-accent-500",
   }[tone];
 
   return (
     <div className="flex items-center gap-2">
-      <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-200">
-        <div className={`h-full rounded-full ${barColor}`} style={{ width: `${pct}%` }} />
+      <div className="h-2 flex-1 overflow-hidden rounded-full bg-base-800">
+        <div
+          className={`h-full rounded-full transition-all ${barColor}`}
+          style={{ width: `${pct}%` }}
+        />
       </div>
-      <span className="w-14 shrink-0 text-right text-xs tabular-nums text-slate-500">
+      <span className="w-14 shrink-0 text-right text-xs tabular-nums text-base-400">
         {value}/{total}
       </span>
     </div>
@@ -199,7 +216,7 @@ export function Field({
         {label}
       </label>
       {children}
-      {hint ? <p className="mt-1 text-xs text-slate-400">{hint}</p> : null}
+      {hint ? <p className="mt-1 text-xs text-base-500">{hint}</p> : null}
     </div>
   );
 }

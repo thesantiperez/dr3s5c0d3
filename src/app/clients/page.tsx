@@ -69,8 +69,8 @@ export default async function ClientsPage({
               href={query ? `/clients?q=${encodeURIComponent(query)}` : "/clients"}
               className={`rounded-full px-3 py-1 text-xs font-medium ring-1 ring-inset transition ${
                 statusFilter
-                  ? "bg-white text-slate-600 ring-slate-300 hover:bg-slate-50"
-                  : "bg-slate-900 text-white ring-slate-900"
+                  ? "bg-base-850 text-base-300 ring-base-600 hover:bg-base-800/60"
+                  : "bg-accent-500 text-white ring-accent-500"
               }`}
             >
               All
@@ -85,8 +85,8 @@ export default async function ClientsPage({
                   href={`/clients?${params.toString()}`}
                   className={`rounded-full px-3 py-1 text-xs font-medium ring-1 ring-inset transition ${
                     statusFilter === option
-                      ? "bg-slate-900 text-white ring-slate-900"
-                      : "bg-white text-slate-600 ring-slate-300 hover:bg-slate-50"
+                      ? "bg-accent-500 text-white ring-accent-500"
+                      : "bg-base-850 text-base-300 ring-base-600 hover:bg-base-800/60"
                   }`}
                 >
                   {CLIENT_STATUS_META[option].label}
@@ -122,29 +122,29 @@ export default async function ClientsPage({
                 className="card p-4 transition hover:shadow-md"
               >
                 <div className="flex items-start gap-3">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-50 text-sm font-semibold text-blue-700">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent-500/15 text-sm font-semibold text-accent-300">
                     {initials(client)}
                   </span>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-start justify-between gap-2">
-                      <h3 className="truncate text-sm font-medium text-slate-900">
+                      <h3 className="truncate text-sm font-medium text-base-50">
                         {fullName(client)}
                       </h3>
                       <Badge tone={CLIENT_STATUS_META[client.status].tone}>
                         {CLIENT_STATUS_META[client.status].label}
                       </Badge>
                     </div>
-                    <p className="mt-0.5 truncate text-xs text-slate-500">
+                    <p className="mt-0.5 truncate text-xs text-base-400">
                       {client.email ?? formatPhone(client.phone)}
                     </p>
-                    <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500">
+                    <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-base-400">
                       {activeLoans.length > 0 ? (
-                        <span className="font-medium text-blue-600">
+                        <span className="font-medium text-accent-400">
                           {activeLoans.length} active
                         </span>
                       ) : null}
                       {fundedLoans.length > 0 ? (
-                        <span className="text-emerald-600">
+                        <span className="text-go-400">
                           {fundedLoans.length} funded
                         </span>
                       ) : null}
@@ -154,7 +154,7 @@ export default async function ClientsPage({
                       ) : null}
                     </div>
                     {client.referralPartner ? (
-                      <p className="mt-1.5 truncate text-xs text-slate-400">
+                      <p className="mt-1.5 truncate text-xs text-base-500">
                         via {client.referralPartner.name}
                       </p>
                     ) : null}

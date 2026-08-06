@@ -192,7 +192,7 @@ export default async function DashboardPage() {
           <Card
             title="Closing in the next 30 days"
             actions={
-              <Link href="/loans" className="text-xs font-medium text-blue-600 hover:underline">
+              <Link href="/loans" className="text-xs font-medium text-accent-400 hover:underline">
                 All loans
               </Link>
             }
@@ -206,7 +206,7 @@ export default async function DashboardPage() {
                 />
               </div>
             ) : (
-              <ul className="divide-y divide-slate-100">
+              <ul className="divide-y divide-base-800">
                 {closingSoon.map((loan) => {
                   const outstanding = loan.documents.filter(
                     (doc) =>
@@ -219,22 +219,22 @@ export default async function DashboardPage() {
                     <li key={loan.id}>
                       <Link
                         href={`/loans/${loan.id}`}
-                        className="flex flex-wrap items-center justify-between gap-3 px-5 py-3 transition hover:bg-slate-50"
+                        className="flex flex-wrap items-center justify-between gap-3 px-5 py-3 transition hover:bg-base-800/60"
                       >
                         <div className="min-w-0">
                           <div className="flex items-center gap-2">
-                            <span className="truncate text-sm font-medium text-slate-900">
+                            <span className="truncate text-sm font-medium text-base-50">
                               {fullName(loan.client)}
                             </span>
                             <Badge tone={LOAN_STAGE_META[loan.stage].tone}>
                               {LOAN_STAGE_META[loan.stage].label}
                             </Badge>
                           </div>
-                          <div className="mt-0.5 text-xs text-slate-500">
+                          <div className="mt-0.5 text-xs text-base-400">
                             {loan.loanNumber} · {LOAN_TYPE_META[loan.loanType].short} ·{" "}
                             {formatCurrency(loan.loanAmount)}
                             {outstanding > 0 ? (
-                              <span className="text-amber-600">
+                              <span className="text-wait-400">
                                 {" "}
                                 · {outstanding} doc{outstanding === 1 ? "" : "s"} outstanding
                               </span>
@@ -242,12 +242,12 @@ export default async function DashboardPage() {
                           </div>
                         </div>
                         <div className="text-right">
-                          <div className="text-sm font-medium text-slate-900">
+                          <div className="text-sm font-medium text-base-50">
                             {formatDate(loan.targetCloseDate)}
                           </div>
                           <div
                             className={`text-xs ${
-                              days !== null && days <= 7 ? "text-red-600" : "text-slate-500"
+                              days !== null && days <= 7 ? "text-stop-400" : "text-base-400"
                             }`}
                           >
                             {relativeDays(loan.targetCloseDate)}
@@ -268,7 +268,7 @@ export default async function DashboardPage() {
                 : "Follow-ups"
             }
             actions={
-              <Link href="/tasks" className="text-xs font-medium text-blue-600 hover:underline">
+              <Link href="/tasks" className="text-xs font-medium text-accent-400 hover:underline">
                 All tasks
               </Link>
             }
@@ -279,15 +279,15 @@ export default async function DashboardPage() {
                 <EmptyState title="No tasks due" description="You are all caught up." />
               </div>
             ) : (
-              <ul className="divide-y divide-slate-100">
+              <ul className="divide-y divide-base-800">
                 {[...overdueTasks, ...upcomingTasks].map((task) => {
                   const overdue = (daysUntil(task.dueDate) ?? 0) < 0;
                   return (
                     <li key={task.id} className="flex items-start gap-3 px-5 py-3">
-                      <TaskCheckbox taskId={task.id} status={task.status} />
+                      <TaskCheckbox taskId={task.id} status={task.status} overdue={overdue} />
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="text-sm font-medium text-slate-900">
+                          <span className="text-sm font-medium text-base-50">
                             {task.title}
                           </span>
                           {task.priority !== "NORMAL" ? (
@@ -296,8 +296,8 @@ export default async function DashboardPage() {
                             </Badge>
                           ) : null}
                         </div>
-                        <div className="mt-0.5 text-xs text-slate-500">
-                          <span className={overdue ? "font-medium text-red-600" : ""}>
+                        <div className="mt-0.5 text-xs text-base-400">
+                          <span className={overdue ? "font-medium text-stop-400" : ""}>
                             Due {relativeDays(task.dueDate) ?? "—"}
                           </span>
                           {task.loan ? (
@@ -305,7 +305,7 @@ export default async function DashboardPage() {
                               {" · "}
                               <Link
                                 href={`/loans/${task.loan.id}`}
-                                className="text-blue-600 hover:underline"
+                                className="text-accent-400 hover:underline"
                               >
                                 {task.loan.loanNumber}
                               </Link>
@@ -316,7 +316,7 @@ export default async function DashboardPage() {
                               {" · "}
                               <Link
                                 href={`/clients/${task.client.id}`}
-                                className="text-blue-600 hover:underline"
+                                className="text-accent-400 hover:underline"
                               >
                                 {fullName(task.client)}
                               </Link>
@@ -341,17 +341,17 @@ export default async function DashboardPage() {
                   <li key={stage}>
                     <Link
                       href={`/pipeline#${stage}`}
-                      className="flex items-center justify-between rounded-lg px-3 py-2 text-sm transition hover:bg-slate-50"
+                      className="flex items-center justify-between rounded-lg px-3 py-2 text-sm transition hover:bg-base-800/60"
                     >
                       <span className="flex items-center gap-2">
                         <span
                           className={`h-2 w-2 rounded-full ${
-                            count > 0 ? "bg-blue-500" : "bg-slate-300"
+                            count > 0 ? "bg-accent-500/150" : "bg-base-600"
                           }`}
                         />
-                        <span className="text-slate-700">{LOAN_STAGE_META[stage].label}</span>
+                        <span className="text-base-200">{LOAN_STAGE_META[stage].label}</span>
                       </span>
-                      <span className="font-medium tabular-nums text-slate-900">{count}</span>
+                      <span className="font-medium tabular-nums text-base-50">{count}</span>
                     </Link>
                   </li>
                 );
@@ -365,10 +365,10 @@ export default async function DashboardPage() {
                 {expiringLocks.map((loan) => (
                   <li key={loan.id}>
                     <Link href={`/loans/${loan.id}`} className="group block">
-                      <div className="text-sm font-medium text-slate-900 group-hover:text-blue-600">
+                      <div className="text-sm font-medium text-base-50 group-hover:text-accent-400">
                         {fullName(loan.client)}
                       </div>
-                      <div className="text-xs text-amber-600">
+                      <div className="text-xs text-wait-400">
                         Lock expires {relativeDays(loan.rateLockExpiresAt)} ·{" "}
                         {formatDate(loan.rateLockExpiresAt)}
                       </div>
@@ -381,20 +381,20 @@ export default async function DashboardPage() {
 
           <Card title="Recent activity">
             {recentActivity.length === 0 ? (
-              <p className="text-sm text-slate-500">Nothing yet.</p>
+              <p className="text-sm text-base-400">Nothing yet.</p>
             ) : (
               <ul className="space-y-3">
                 {recentActivity.map((entry) => (
                   <li key={entry.id} className="text-sm">
-                    <p className="text-slate-700">{entry.message}</p>
-                    <p className="mt-0.5 text-xs text-slate-400">
+                    <p className="text-base-200">{entry.message}</p>
+                    <p className="mt-0.5 text-xs text-base-500">
                       {formatDate(entry.createdAt)}
                       {entry.loan ? (
                         <>
                           {" · "}
                           <Link
                             href={`/loans/${entry.loan.id}`}
-                            className="text-blue-600 hover:underline"
+                            className="text-accent-400 hover:underline"
                           >
                             {entry.loan.loanNumber}
                           </Link>

@@ -70,7 +70,7 @@ export function DeleteLoanButton({
 export function SyncChecklistsButton({ loanId }: { loanId: string }) {
   return (
     <ActionButton
-      className="text-xs font-medium text-blue-600 hover:underline"
+      className="text-xs font-medium text-accent-400 hover:underline"
       pendingLabel="Syncing…"
       onAction={async () => {
         await syncChecklistsFromTemplate(loanId);
@@ -108,12 +108,12 @@ export function AddMilestoneForm({ loanId }: { loanId: string }) {
           </Field>
         </div>
         <div className="flex items-center gap-3">
-          <label className="flex items-center gap-2 text-sm text-slate-700">
+          <label className="flex items-center gap-2 text-sm text-base-200">
             <input
               type="checkbox"
               name="required"
               defaultChecked
-              className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+              className="h-4 w-4 rounded border-base-700 text-accent-400 focus:ring-accent-500"
             />
             Required
           </label>
@@ -154,12 +154,12 @@ export function AddDocumentForm({ loanId }: { loanId: string }) {
           </Field>
         </div>
         <div className="flex items-center gap-3">
-          <label className="flex items-center gap-2 text-sm text-slate-700">
+          <label className="flex items-center gap-2 text-sm text-base-200">
             <input
               type="checkbox"
               name="required"
               defaultChecked
-              className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+              className="h-4 w-4 rounded border-base-700 text-accent-400 focus:ring-accent-500"
             />
             Required to close
           </label>
@@ -173,7 +173,7 @@ export function AddDocumentForm({ loanId }: { loanId: string }) {
 export function DeleteMilestoneButton({ milestoneId }: { milestoneId: string }) {
   return (
     <ConfirmButton
-      className="text-xs text-slate-400 transition hover:text-red-600"
+      className="text-xs text-base-500 transition hover:text-stop-400"
       message="Remove this step from the loan?"
       onConfirm={async () => {
         await deleteMilestone(milestoneId);
@@ -187,7 +187,7 @@ export function DeleteMilestoneButton({ milestoneId }: { milestoneId: string }) 
 export function DeleteDocumentButton({ documentId }: { documentId: string }) {
   return (
     <ConfirmButton
-      className="text-xs text-slate-400 transition hover:text-red-600"
+      className="text-xs text-base-500 transition hover:text-stop-400"
       message="Remove this document from the checklist?"
       onConfirm={async () => {
         await deleteDocument(documentId);
@@ -211,13 +211,21 @@ export function MilestoneNotes({
   const [saving, setSaving] = useState(false);
 
   if (!editing) {
+    // A note that exists is always shown; the empty affordance stays hidden
+    // until hover so the checklist is not a wall of "Add a note".
     return (
       <button
         type="button"
         onClick={() => setEditing(true)}
-        className="mt-1 block text-left text-xs text-slate-500 hover:text-blue-600"
+        className={`mt-1 text-left text-xs transition ${
+          notes
+            ? "block text-base-300 hover:text-accent-400"
+            : // `hidden` rather than opacity so an absent note costs no vertical
+              // space — keeps the checklist tight enough to scan.
+              "hidden text-base-500 group-hover:block hover:text-accent-400"
+        }`}
       >
-        {notes ? notes : "Add a note"}
+        {notes ? notes : "+ note"}
       </button>
     );
   }
@@ -246,7 +254,7 @@ export function MilestoneNotes({
       </button>
       <button
         type="button"
-        className="text-xs text-slate-400 hover:text-slate-600"
+        className="text-xs text-base-500 hover:text-base-300"
         onClick={() => {
           setValue(notes ?? "");
           setEditing(false);
@@ -283,7 +291,7 @@ export function DocumentDetailsEditor({
       <button
         type="button"
         onClick={() => setEditing(true)}
-        className="text-xs text-slate-400 hover:text-blue-600"
+        className="text-xs text-base-500 hover:text-accent-400"
       >
         Edit
       </button>
@@ -291,7 +299,7 @@ export function DocumentDetailsEditor({
   }
 
   return (
-    <div className="mt-2 w-full space-y-2 rounded-lg bg-slate-50 p-3">
+    <div className="mt-2 w-full space-y-2 rounded-lg bg-base-800/60 p-3">
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
         <input
           value={values.notes}
@@ -328,7 +336,7 @@ export function DocumentDetailsEditor({
         </button>
         <button
           type="button"
-          className="text-xs text-slate-400 hover:text-slate-600"
+          className="text-xs text-base-500 hover:text-base-300"
           onClick={() => setEditing(false)}
         >
           Cancel
@@ -380,7 +388,7 @@ export function NoteActions({ noteId, pinned }: { noteId: string; pinned: boolea
   return (
     <div className="flex items-center gap-2">
       <ActionButton
-        className="text-xs text-slate-400 transition hover:text-blue-600"
+        className="text-xs text-base-500 transition hover:text-accent-400"
         pendingLabel="…"
         onAction={async () => {
           await toggleNotePin(noteId);
@@ -389,7 +397,7 @@ export function NoteActions({ noteId, pinned }: { noteId: string; pinned: boolea
         {pinned ? "Unpin" : "Pin"}
       </ActionButton>
       <ConfirmButton
-        className="text-xs text-slate-400 transition hover:text-red-600"
+        className="text-xs text-base-500 transition hover:text-stop-400"
         message="Delete this note?"
         onConfirm={async () => {
           await deleteNote(noteId);

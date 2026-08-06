@@ -24,18 +24,48 @@ export type Tone =
   | "orange"
   | "emerald"
   | "red"
-  | "cyan";
+  | "cyan"
+  | "pink";
 
 export const TONE_CLASSES: Record<Tone, string> = {
-  slate: "bg-slate-100 text-slate-700 ring-slate-200",
-  blue: "bg-blue-50 text-blue-700 ring-blue-200",
-  indigo: "bg-indigo-50 text-indigo-700 ring-indigo-200",
-  violet: "bg-violet-50 text-violet-700 ring-violet-200",
-  amber: "bg-amber-50 text-amber-800 ring-amber-200",
-  orange: "bg-orange-50 text-orange-700 ring-orange-200",
-  emerald: "bg-emerald-50 text-emerald-700 ring-emerald-200",
-  red: "bg-red-50 text-red-700 ring-red-200",
-  cyan: "bg-cyan-50 text-cyan-700 ring-cyan-200",
+  slate: "bg-base-800 text-base-300 ring-base-600",
+  blue: "bg-info-500/15 text-info-400 ring-info-500/35",
+  indigo: "bg-indigo-500/15 text-indigo-300 ring-indigo-500/35",
+  violet: "bg-violet-500/15 text-violet-300 ring-violet-500/35",
+  amber: "bg-wait-500/15 text-wait-400 ring-wait-500/40",
+  orange: "bg-orange-500/15 text-orange-300 ring-orange-500/35",
+  emerald: "bg-go-500/15 text-go-400 ring-go-500/40",
+  red: "bg-stop-500/15 text-stop-400 ring-stop-500/40",
+  cyan: "bg-cyan-500/15 text-cyan-300 ring-cyan-500/35",
+  pink: "bg-accent-500/15 text-accent-300 ring-accent-500/40",
+};
+
+/** Solid dot/bar colours, for progress rails and stage markers. */
+export const TONE_SOLID: Record<Tone, string> = {
+  slate: "bg-base-600",
+  blue: "bg-info-500",
+  indigo: "bg-indigo-500",
+  violet: "bg-violet-500",
+  amber: "bg-wait-500",
+  orange: "bg-orange-500",
+  emerald: "bg-go-500",
+  red: "bg-stop-500",
+  cyan: "bg-cyan-500",
+  pink: "bg-accent-500",
+};
+
+/** Text-only colours. */
+export const TONE_TEXT: Record<Tone, string> = {
+  slate: "text-base-400",
+  blue: "text-info-400",
+  indigo: "text-indigo-300",
+  violet: "text-violet-300",
+  amber: "text-wait-400",
+  orange: "text-orange-300",
+  emerald: "text-go-400",
+  red: "text-stop-400",
+  cyan: "text-cyan-300",
+  pink: "text-accent-300",
 };
 
 // ---------------------------------------------------------------------------

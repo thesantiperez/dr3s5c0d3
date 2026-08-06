@@ -81,7 +81,7 @@ export function NewTaskForm({
 export function DeleteTaskButton({ taskId }: { taskId: string }) {
   return (
     <ConfirmButton
-      className="text-xs text-slate-400 transition hover:text-red-600"
+      className="text-xs text-base-500 transition hover:text-stop-400"
       message="Delete this task?"
       onConfirm={async () => {
         await deleteTask(taskId);

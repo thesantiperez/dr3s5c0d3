@@ -172,12 +172,12 @@ export function ClientForm({
             />
           </Field>
           <div className="flex items-end pb-2">
-            <label className="flex items-center gap-2 text-sm text-slate-700">
+            <label className="flex items-center gap-2 text-sm text-base-200">
               <input
                 type="checkbox"
                 name="firstTimeBuyer"
                 defaultChecked={client?.firstTimeBuyer ?? false}
-                className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                className="h-4 w-4 rounded border-base-700 text-accent-400 focus:ring-accent-500"
               />
               First-time buyer
             </label>

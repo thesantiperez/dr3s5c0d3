@@ -30,14 +30,24 @@ import {
   toDateInputValue,
   toNumber,
 } from "@/lib/format";
-import { Badge, Card, DetailRow, EmptyState, PageHeader, ProgressBar } from "@/components/ui";
+import { Badge, Card, DetailRow, EmptyState, PageHeader } from "@/components/ui";
 import {
   DocumentStatusPicker,
+  DocumentToggle,
   LoanStatusPicker,
   MilestoneStatusPicker,
   MilestoneToggle,
   StageMover,
 } from "@/components/loan-widgets";
+import { BlockersPanel } from "@/components/blockers";
+import {
+  CountMeter,
+  StatusIcon,
+  documentKind,
+  milestoneKind,
+  rowClassFor,
+} from "@/components/status";
+import { CheckIcon } from "@/components/icons";
 import {
   AddDocumentForm,
   AddMilestoneForm,
@@ -118,7 +128,7 @@ export default async function LoanDetailPage({
         title={fullName(loan.client)}
         subtitle={
           <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <span className="font-medium text-slate-700">{loan.loanNumber}</span>
+            <span className="font-medium text-base-200">{loan.loanNumber}</span>
             <span>·</span>
             <span>{LOAN_TYPE_META[loan.loanType].label}</span>
             <span>·</span>
@@ -140,115 +150,116 @@ export default async function LoanDetailPage({
         }
       />
 
-      {/* Stage progress */}
+      {/* Stage rail — filled green behind you, pink where you are */}
       <Card className="mb-6" bodyClassName="p-5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex-1">
-            <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
-              {LOAN_STAGE_ORDER.map((stage, index) => {
-                const reached = index <= currentStageIndex;
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="min-w-0 flex-1 overflow-x-auto no-scrollbar">
+            <ol className="flex items-center">
+              {LOAN_STAGE_ORDER.map((s, index) => {
+                const passed = index < currentStageIndex;
+                const current = index === currentStageIndex;
+
                 return (
-                  <div key={stage} className="flex shrink-0 items-center gap-1.5">
-                    <div
-                      className={`flex flex-col items-center ${
-                        index === currentStageIndex ? "font-semibold" : ""
-                      }`}
-                    >
-                      <div
-                        className={`h-2 w-2 rounded-full ${
-                          index === currentStageIndex
-                            ? "bg-blue-600 ring-4 ring-blue-100"
-                            : reached
-                              ? "bg-blue-500"
-                              : "bg-slate-300"
-                        }`}
-                      />
+                  <li key={s} className="flex shrink-0 items-center">
+                    <div className="flex w-[4.75rem] flex-col items-center gap-1.5">
+                      {passed ? (
+                        <span className="text-go-400">
+                          <CheckIcon size={22} />
+                        </span>
+                      ) : current ? (
+                        <span className="flex h-[22px] w-[22px] items-center justify-center rounded-full bg-accent-500 ring-4 ring-accent-500/25">
+                          <span className="h-2 w-2 rounded-full bg-white" />
+                        </span>
+                      ) : (
+                        <span className="flex h-[22px] w-[22px] items-center justify-center">
+                          <span className="h-2.5 w-2.5 rounded-full bg-base-700" />
+                        </span>
+                      )}
                       <span
-                        className={`mt-1.5 text-[10px] whitespace-nowrap ${
-                          reached ? "text-slate-700" : "text-slate-400"
+                        className={`text-center text-[10px] leading-tight ${
+                          current
+                            ? "font-semibold text-accent-300"
+                            : passed
+                              ? "text-base-300"
+                              : "text-base-500"
                         }`}
                       >
-                        {LOAN_STAGE_META[stage].label}
+                        {LOAN_STAGE_META[s].label}
                       </span>
                     </div>
                     {index < LOAN_STAGE_ORDER.length - 1 ? (
-                      <div
-                        className={`h-0.5 w-6 ${
-                          index < currentStageIndex ? "bg-blue-500" : "bg-slate-200"
+                      <span
+                        className={`-mt-5 h-1 w-5 rounded-full ${
+                          index < currentStageIndex ? "bg-go-500" : "bg-base-700"
                         }`}
                       />
                     ) : null}
-                  </div>
+                  </li>
                 );
               })}
-            </div>
+            </ol>
           </div>
-          <div className="w-44 shrink-0">
+          <div className="w-48 shrink-0">
             <StageMover loanId={loan.id} stage={loan.stage} />
           </div>
         </div>
       </Card>
 
+      <div className="mb-6">
+        <BlockersPanel
+          stage={loan.stage}
+          milestones={loan.milestones}
+          documents={loan.documents}
+          tasks={loan.tasks}
+          rateLockExpiresAt={loan.rateLockExpiresAt}
+          targetCloseDate={loan.targetCloseDate}
+        />
+      </div>
+
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Card bodyClassName="p-4">
-          <div className="text-xs font-medium tracking-wide text-slate-500 uppercase">
+          <div className="text-xs font-medium tracking-wide text-base-400 uppercase">
             Loan amount
           </div>
-          <div className="mt-1 text-2xl font-semibold text-slate-900">
+          <div className="mt-1 text-2xl font-semibold text-base-50">
             {formatCurrency(loan.loanAmount)}
           </div>
-          <div className="mt-1 text-xs text-slate-500">
+          <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-base-400">
             {formatPercent(loan.interestRate)} ·{" "}
             {loan.termMonths ? `${Math.round(loan.termMonths / 12)} yr` : "—"}
-            {loan.rateLocked ? (
-              <Badge tone="emerald" className="ml-1.5">
-                Locked
-              </Badge>
-            ) : null}
+            {loan.rateLocked ? <Badge tone="emerald">Locked</Badge> : null}
           </div>
         </Card>
         <Card bodyClassName="p-4">
-          <div className="text-xs font-medium tracking-wide text-slate-500 uppercase">
+          <div className="text-xs font-medium tracking-wide text-base-400 uppercase">
             Monthly P&amp;I
           </div>
-          <div className="mt-1 text-2xl font-semibold text-slate-900">
+          <div className="mt-1 text-2xl font-semibold text-base-50">
             {payment !== null ? formatCurrency(payment) : "—"}
           </div>
-          <div className="mt-1 text-xs text-slate-500">
+          <div className="mt-1 text-xs text-base-400">
             LTV {ltv !== null ? `${ltv.toFixed(1)}%` : "—"}
           </div>
         </Card>
         <Card bodyClassName="p-4">
-          <div className="text-xs font-medium tracking-wide text-slate-500 uppercase">
-            Steps complete
-          </div>
-          <div className="mt-1 text-2xl font-semibold text-slate-900">
-            {completedMilestones.length}
-            <span className="text-base text-slate-400">/{requiredMilestones.length}</span>
-          </div>
-          <div className="mt-2">
-            <ProgressBar
-              value={completedMilestones.length}
-              total={requiredMilestones.length}
-              tone="emerald"
-            />
-          </div>
+          <CountMeter
+            label="Steps complete"
+            done={completedMilestones.length}
+            total={requiredMilestones.length}
+          />
+          <p className="mt-2 text-xs text-base-400">
+            {requiredMilestones.length - completedMilestones.length} left to close
+          </p>
         </Card>
         <Card bodyClassName="p-4">
-          <div className="text-xs font-medium tracking-wide text-slate-500 uppercase">
-            Documents in
-          </div>
-          <div className="mt-1 text-2xl font-semibold text-slate-900">
-            {receivedDocs.length}
-            <span className="text-base text-slate-400">/{requiredDocs.length}</span>
-          </div>
-          <div className="mt-2">
-            <ProgressBar
-              value={receivedDocs.length}
-              total={requiredDocs.length}
-              tone={receivedDocs.length === requiredDocs.length ? "emerald" : "amber"}
-            />
-          </div>
+          <CountMeter
+            label="Documents in"
+            done={receivedDocs.length}
+            total={requiredDocs.length}
+          />
+          <p className="mt-2 text-xs text-base-400">
+            {requiredDocs.length - receivedDocs.length} still outstanding
+          </p>
         </Card>
       </div>
 
@@ -256,7 +267,14 @@ export default async function LoanDetailPage({
         <div className="space-y-6 lg:col-span-2">
           {/* Steps to close */}
           <Card
-            title={`Steps to close (${completedMilestones.length}/${requiredMilestones.length})`}
+            title={
+              <span className="flex items-center gap-2">
+                Steps to close
+                <span className="text-xs font-normal text-base-400">
+                  {completedMilestones.length}/{requiredMilestones.length}
+                </span>
+              </span>
+            }
             actions={<SyncChecklistsButton loanId={loan.id} />}
             bodyClassName="p-0"
           >
@@ -269,93 +287,130 @@ export default async function LoanDetailPage({
               </div>
             ) : (
               <div>
-                {LOAN_STAGE_ORDER.filter((stage) => milestonesByStage.has(stage)).map(
-                  (stage) => {
-                    const items = milestonesByStage.get(stage) ?? [];
-                    const done = items.filter((m) => m.status === "COMPLETE").length;
+                {LOAN_STAGE_ORDER.filter((s) => milestonesByStage.has(s)).map((s) => {
+                  const items = milestonesByStage.get(s) ?? [];
+                  const done = items.filter((m) => m.status === "COMPLETE").length;
+                  const allDone = done === items.length;
 
-                    return (
-                      <div key={stage} className="border-b border-slate-100 last:border-0">
-                        <div className="flex items-center justify-between bg-slate-50/70 px-5 py-2">
-                          <Badge tone={LOAN_STAGE_META[stage].tone}>
-                            {LOAN_STAGE_META[stage].label}
+                  return (
+                    <div key={s} className="border-b border-base-800 last:border-0">
+                      <div className="flex items-center justify-between gap-2 bg-base-900/70 px-5 py-2">
+                        <span className="flex items-center gap-2">
+                          {allDone ? (
+                            <span className="text-go-400">
+                              <CheckIcon size={14} />
+                            </span>
+                          ) : null}
+                          <Badge tone={LOAN_STAGE_META[s].tone}>
+                            {LOAN_STAGE_META[s].label}
                           </Badge>
-                          <span className="text-xs tabular-nums text-slate-500">
-                            {done}/{items.length}
-                          </span>
-                        </div>
-                        <ul className="divide-y divide-slate-50">
-                          {items.map((milestone) => (
-                            <li
-                              key={milestone.id}
-                              className="group flex items-start gap-3 px-5 py-2.5"
-                            >
+                        </span>
+                        <span
+                          className={`text-xs font-semibold tabular-nums ${
+                            allDone ? "text-go-400" : "text-base-400"
+                          }`}
+                        >
+                          {done}/{items.length}
+                        </span>
+                      </div>
+                      <ul>
+                        {items.map((milestone, i) => (
+                          <li
+                            key={milestone.id}
+                            className={`group relative flex items-start gap-3 py-2.5 pr-5 pl-5 transition hover:bg-base-800/40 ${rowClassFor(
+                              milestoneKind(milestone.status),
+                            )}`}
+                          >
+                            {/* rail connecting one step to the next */}
+                            {i < items.length - 1 ? (
+                              <span
+                                aria-hidden
+                                className={`absolute top-9 left-[2.05rem] h-[calc(100%-1.15rem)] w-px ${
+                                  milestone.status === "COMPLETE"
+                                    ? "bg-go-500/50"
+                                    : "bg-base-700"
+                                }`}
+                              />
+                            ) : null}
+
+                            <span className="relative z-10 mt-0.5">
                               <MilestoneToggle
                                 milestoneId={milestone.id}
                                 status={milestone.status}
                               />
-                              <div className="min-w-0 flex-1">
-                                <div className="flex flex-wrap items-center gap-2">
-                                  <span
-                                    className={`text-sm ${
-                                      milestone.status === "COMPLETE"
-                                        ? "text-slate-400 line-through"
-                                        : "text-slate-900"
-                                    }`}
-                                  >
-                                    {milestone.name}
-                                  </span>
-                                  {!milestone.required ? (
-                                    <span className="text-[10px] text-slate-400 uppercase">
-                                      optional
-                                    </span>
-                                  ) : null}
-                                </div>
-                                {milestone.description ? (
-                                  <p className="mt-0.5 text-xs text-slate-500">
-                                    {milestone.description}
-                                  </p>
-                                ) : null}
-                                <MilestoneNotes
-                                  milestoneId={milestone.id}
-                                  notes={milestone.notes}
-                                />
-                                {milestone.completedAt ? (
-                                  <p className="mt-1 text-xs text-emerald-600">
-                                    Completed {formatDate(milestone.completedAt)}
-                                  </p>
-                                ) : milestone.dueDate ? (
-                                  <p className="mt-1 text-xs text-slate-500">
-                                    Due {formatDate(milestone.dueDate)}
-                                  </p>
-                                ) : null}
-                              </div>
-                              <div className="flex shrink-0 flex-col items-end gap-1.5">
-                                <MilestoneStatusPicker
-                                  milestoneId={milestone.id}
-                                  status={milestone.status}
-                                />
-                                <span className="opacity-0 transition group-hover:opacity-100">
-                                  <DeleteMilestoneButton milestoneId={milestone.id} />
+                            </span>
+
+                            <div className="min-w-0 flex-1">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <span
+                                  className={`text-sm ${
+                                    milestone.status === "COMPLETE"
+                                      ? "text-base-500 line-through"
+                                      : milestone.status === "BLOCKED"
+                                        ? "font-medium text-stop-400"
+                                        : "text-base-50"
+                                  }`}
+                                >
+                                  {milestone.name}
                                 </span>
+                                {!milestone.required ? (
+                                  <span className="text-[10px] text-base-500 uppercase">
+                                    optional
+                                  </span>
+                                ) : null}
                               </div>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    );
-                  },
-                )}
+                              {milestone.description ? (
+                                <p className="mt-0.5 text-xs text-base-400">
+                                  {milestone.description}
+                                </p>
+                              ) : null}
+                              <MilestoneNotes
+                                milestoneId={milestone.id}
+                                notes={milestone.notes}
+                              />
+                              {milestone.completedAt ? (
+                                <p className="mt-1 text-xs text-base-500">
+                                  Completed {formatDate(milestone.completedAt)}
+                                </p>
+                              ) : milestone.dueDate ? (
+                                <p className="mt-1 text-xs text-base-400">
+                                  Due {formatDate(milestone.dueDate)}
+                                </p>
+                              ) : null}
+                            </div>
+
+                            <div className="flex shrink-0 flex-col items-end gap-1.5">
+                              <MilestoneStatusPicker
+                                milestoneId={milestone.id}
+                                status={milestone.status}
+                              />
+                              <span className="hidden group-hover:block">
+                                <DeleteMilestoneButton milestoneId={milestone.id} />
+                              </span>
+                            </div>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  );
+                })}
               </div>
             )}
-            <div className="border-t border-slate-200 p-5">
+            <div className="border-t border-base-700/80 p-5">
               <AddMilestoneForm loanId={loan.id} />
             </div>
           </Card>
 
           {/* Documents */}
           <Card
-            title={`Documents (${receivedDocs.length}/${requiredDocs.length} received)`}
+            title={
+              <span className="flex items-center gap-2">
+                Documents
+                <span className="text-xs font-normal text-base-400">
+                  {receivedDocs.length}/{requiredDocs.length} in
+                </span>
+              </span>
+            }
             bodyClassName="p-0"
           >
             {loan.documents.length === 0 ? (
@@ -377,60 +432,84 @@ export default async function LoanDetailPage({
                   ).length;
 
                   return (
-                    <div key={category} className="border-b border-slate-100 last:border-0">
-                      <div className="flex items-center justify-between bg-slate-50/70 px-5 py-2">
-                        <span className="text-xs font-semibold tracking-wide text-slate-600 uppercase">
+                    <div key={category} className="border-b border-base-800 last:border-0">
+                      <div className="flex items-center justify-between bg-base-900/70 px-5 py-2">
+                        <span className="text-xs font-semibold tracking-wide text-base-300 uppercase">
                           {DOCUMENT_CATEGORY_LABELS[category]}
                         </span>
                         {outstanding > 0 ? (
-                          <Badge tone="amber">{outstanding} outstanding</Badge>
+                          <span className="inline-flex items-center gap-1 text-xs font-semibold text-stop-400">
+                            <StatusIcon kind="missing" size={13} />
+                            {outstanding} missing
+                          </span>
                         ) : (
-                          <Badge tone="emerald">All in</Badge>
+                          <span className="inline-flex items-center gap-1 text-xs font-semibold text-go-400">
+                            <CheckIcon size={13} />
+                            All in
+                          </span>
                         )}
                       </div>
-                      <ul className="divide-y divide-slate-50">
+                      <ul>
                         {items.map((doc) => (
-                          <li key={doc.id} className="group px-5 py-2.5">
+                          <li
+                            key={doc.id}
+                            className={`group px-5 py-2.5 transition hover:bg-base-800/40 ${rowClassFor(
+                              documentKind(doc.status),
+                            )}`}
+                          >
                             <div className="flex flex-wrap items-start justify-between gap-3">
-                              <div className="min-w-0 flex-1">
-                                <div className="flex flex-wrap items-center gap-2">
-                                  <span className="text-sm text-slate-900">{doc.name}</span>
-                                  {!doc.required ? (
-                                    <span className="text-[10px] text-slate-400 uppercase">
-                                      optional
-                                    </span>
-                                  ) : null}
-                                  {doc.fileUrl ? (
-                                    <a
-                                      href={doc.fileUrl}
-                                      target="_blank"
-                                      rel="noreferrer noopener"
-                                      className="text-xs text-blue-600 hover:underline"
+                              <div className="flex min-w-0 flex-1 items-start gap-3">
+                                <span className="mt-0.5">
+                                  <DocumentToggle documentId={doc.id} status={doc.status} />
+                                </span>
+                                <div className="min-w-0">
+                                  <div className="flex flex-wrap items-center gap-2">
+                                    <span
+                                      className={`text-sm ${
+                                        documentKind(doc.status) === "done"
+                                          ? "text-base-400 line-through"
+                                          : "text-base-50"
+                                      }`}
                                     >
-                                      View file
-                                    </a>
+                                      {doc.name}
+                                    </span>
+                                    {!doc.required ? (
+                                      <span className="text-[10px] text-base-500 uppercase">
+                                        optional
+                                      </span>
+                                    ) : null}
+                                    {doc.fileUrl ? (
+                                      <a
+                                        href={doc.fileUrl}
+                                        target="_blank"
+                                        rel="noreferrer noopener"
+                                        className="text-xs text-accent-400 hover:underline"
+                                      >
+                                        View file
+                                      </a>
+                                    ) : null}
+                                  </div>
+                                  <p className="mt-0.5 text-xs text-base-400">
+                                    From {doc.source.replace(/_/g, " ").toLowerCase()}
+                                    {doc.receivedAt
+                                      ? ` · received ${formatDate(doc.receivedAt)}`
+                                      : doc.dueDate
+                                        ? ` · due ${formatDate(doc.dueDate)}`
+                                        : ""}
+                                  </p>
+                                  {doc.notes ? (
+                                    <p className="mt-0.5 text-xs text-base-400 italic">
+                                      {doc.notes}
+                                    </p>
                                   ) : null}
                                 </div>
-                                <p className="mt-0.5 text-xs text-slate-500">
-                                  From {doc.source.replace(/_/g, " ").toLowerCase()}
-                                  {doc.receivedAt
-                                    ? ` · received ${formatDate(doc.receivedAt)}`
-                                    : doc.dueDate
-                                      ? ` · due ${formatDate(doc.dueDate)}`
-                                      : ""}
-                                </p>
-                                {doc.notes ? (
-                                  <p className="mt-0.5 text-xs text-slate-500 italic">
-                                    {doc.notes}
-                                  </p>
-                                ) : null}
                               </div>
                               <div className="flex shrink-0 items-center gap-2">
                                 <DocumentStatusPicker
                                   documentId={doc.id}
                                   status={doc.status}
                                 />
-                                <span className="opacity-0 transition group-hover:opacity-100">
+                                <span className="hidden group-hover:block">
                                   <DocumentDetailsEditor
                                     documentId={doc.id}
                                     notes={doc.notes}
@@ -438,7 +517,7 @@ export default async function LoanDetailPage({
                                     dueDate={toDateInputValue(doc.dueDate)}
                                   />
                                 </span>
-                                <span className="opacity-0 transition group-hover:opacity-100">
+                                <span className="hidden group-hover:block">
                                   <DeleteDocumentButton documentId={doc.id} />
                                 </span>
                               </div>
@@ -451,7 +530,7 @@ export default async function LoanDetailPage({
                 })}
               </div>
             )}
-            <div className="border-t border-slate-200 p-5">
+            <div className="border-t border-base-700/80 p-5">
               <AddDocumentForm loanId={loan.id} />
             </div>
           </Card>
@@ -460,22 +539,22 @@ export default async function LoanDetailPage({
           <Card title="Updates & notes">
             <AddNoteForm loanId={loan.id} />
             {loan.notes.length > 0 ? (
-              <ul className="mt-5 space-y-3 border-t border-slate-100 pt-5">
+              <ul className="mt-5 space-y-3 border-t border-base-800 pt-5">
                 {loan.notes.map((note) => (
                   <li
                     key={note.id}
                     className={`group rounded-lg p-3 ${
-                      note.pinned ? "bg-amber-50 ring-1 ring-amber-200" : "bg-slate-50"
+                      note.pinned ? "bg-wait-500/10 ring-1 ring-wait-500/30" : "bg-base-800/60"
                     }`}
                   >
-                    <p className="text-sm whitespace-pre-wrap text-slate-800">{note.body}</p>
+                    <p className="text-sm whitespace-pre-wrap text-base-100">{note.body}</p>
                     <div className="mt-1.5 flex items-center justify-between gap-3">
-                      <p className="text-xs text-slate-400">
+                      <p className="text-xs text-base-500">
                         {note.author ? `${note.author} · ` : ""}
                         {formatDateTime(note.createdAt)}
                         {note.pinned ? " · pinned" : ""}
                       </p>
-                      <span className="opacity-0 transition group-hover:opacity-100">
+                      <span className="hidden group-hover:block">
                         <NoteActions noteId={note.id} pinned={note.pinned} />
                       </span>
                     </div>
@@ -492,7 +571,7 @@ export default async function LoanDetailPage({
             <div className="space-y-3">
               <Link
                 href={`/clients/${loan.client.id}`}
-                className="text-sm font-medium text-blue-600 hover:underline"
+                className="text-sm font-medium text-accent-400 hover:underline"
               >
                 {fullName(loan.client)}
               </Link>
@@ -510,11 +589,11 @@ export default async function LoanDetailPage({
                 <DetailRow label="Employer" value={loan.client.employer ?? "—"} />
               </dl>
               {loan.coBorrower ? (
-                <div className="border-t border-slate-100 pt-3">
-                  <p className="text-xs font-medium text-slate-500">Co-borrower</p>
+                <div className="border-t border-base-800 pt-3">
+                  <p className="text-xs font-medium text-base-400">Co-borrower</p>
                   <Link
                     href={`/clients/${loan.coBorrower.id}`}
-                    className="text-sm text-blue-600 hover:underline"
+                    className="text-sm text-accent-400 hover:underline"
                   >
                     {fullName(loan.coBorrower)}
                   </Link>
@@ -573,7 +652,7 @@ export default async function LoanDetailPage({
                   <span>
                     {formatDate(loan.targetCloseDate)}
                     {loan.targetCloseDate ? (
-                      <span className="ml-1 text-xs text-slate-500">
+                      <span className="ml-1 text-xs text-base-400">
                         ({relativeDays(loan.targetCloseDate)})
                       </span>
                     ) : null}
@@ -587,7 +666,7 @@ export default async function LoanDetailPage({
                   loan.rateLockExpiresAt ? (
                     <span>
                       {formatDate(loan.rateLockExpiresAt)}
-                      <span className="ml-1 text-xs text-amber-600">
+                      <span className="ml-1 text-xs text-wait-400">
                         ({relativeDays(loan.rateLockExpiresAt)})
                       </span>
                     </span>
@@ -612,7 +691,7 @@ export default async function LoanDetailPage({
                   loan.referralPartner ? (
                     <Link
                       href={`/partners/${loan.referralPartner.id}`}
-                      className="text-blue-600 hover:underline"
+                      className="text-accent-400 hover:underline"
                     >
                       {loan.referralPartner.name}
                     </Link>
@@ -632,14 +711,14 @@ export default async function LoanDetailPage({
             actions={
               <Link
                 href={`/tasks?loanId=${loan.id}`}
-                className="text-xs font-medium text-blue-600 hover:underline"
+                className="text-xs font-medium text-accent-400 hover:underline"
               >
                 Manage
               </Link>
             }
           >
             {loan.tasks.length === 0 ? (
-              <p className="text-sm text-slate-500">No tasks on this file.</p>
+              <p className="text-sm text-base-400">No tasks on this file.</p>
             ) : (
               <ul className="space-y-2.5">
                 {loan.tasks.map((task) => (
@@ -649,14 +728,14 @@ export default async function LoanDetailPage({
                       <p
                         className={`text-sm ${
                           task.status === "DONE"
-                            ? "text-slate-400 line-through"
-                            : "text-slate-800"
+                            ? "text-base-500 line-through"
+                            : "text-base-100"
                         }`}
                       >
                         {task.title}
                       </p>
                       {task.dueDate ? (
-                        <p className="text-xs text-slate-500">
+                        <p className="text-xs text-base-400">
                           Due {formatDate(task.dueDate)}
                         </p>
                       ) : null}
@@ -669,13 +748,13 @@ export default async function LoanDetailPage({
 
           <Card title="History">
             {loan.activities.length === 0 ? (
-              <p className="text-sm text-slate-500">Nothing recorded yet.</p>
+              <p className="text-sm text-base-400">Nothing recorded yet.</p>
             ) : (
               <ul className="space-y-2.5">
                 {loan.activities.map((entry) => (
                   <li key={entry.id} className="text-sm">
-                    <p className="text-slate-700">{entry.message}</p>
-                    <p className="text-xs text-slate-400">
+                    <p className="text-base-200">{entry.message}</p>
+                    <p className="text-xs text-base-500">
                       {formatDateTime(entry.createdAt)}
                     </p>
                   </li>

@@ -1,8 +1,16 @@
 "use client";
 
+import { useTransition } from "react";
+
 import { moveLoanStage, setLoanStatus } from "@/lib/actions/loans";
 import { setDocumentStatus, setMilestoneStatus } from "@/lib/actions/checklist";
-import { ActionSelect, ToggleCheckbox } from "@/components/form";
+import { ActionSelect } from "@/components/form";
+import {
+  StatusIcon,
+  documentKind,
+  milestoneKind,
+  type StatusKind,
+} from "@/components/status";
 import {
   DOCUMENT_STATUS_META,
   LOAN_STAGE_META,
@@ -22,7 +30,6 @@ const STAGE_OPTIONS = LOAN_STAGE_ORDER.map((stage) => ({
   label: LOAN_STAGE_META[stage].label,
 }));
 
-/** Stage picker on pipeline cards and the loan header. */
 export function StageMover({ loanId, stage }: { loanId: string; stage: LoanStage }) {
   return (
     <ActionSelect
@@ -38,9 +45,10 @@ export function StageMover({ loanId, stage }: { loanId: string; stage: LoanStage
   );
 }
 
-const STATUS_OPTIONS = (
-  Object.keys(LOAN_STATUS_META) as LoanStatus[]
-).map((status) => ({ value: status, label: LOAN_STATUS_META[status].label }));
+const STATUS_OPTIONS = (Object.keys(LOAN_STATUS_META) as LoanStatus[]).map((status) => ({
+  value: status,
+  label: LOAN_STATUS_META[status].label,
+}));
 
 export function LoanStatusPicker({
   loanId,
@@ -62,9 +70,41 @@ export function LoanStatusPicker({
   );
 }
 
-const MILESTONE_OPTIONS = (
-  Object.keys(MILESTONE_STATUS_META) as MilestoneStatus[]
-).map((status) => ({ value: status, label: MILESTONE_STATUS_META[status].label }));
+/**
+ * Big tappable status icon. Clicking cycles the item between "done" and "not
+ * done" — the two states that matter minute to minute — while the dropdown
+ * beside it still reaches every state.
+ */
+function IconToggle({
+  kind,
+  label,
+  onToggle,
+}: {
+  kind: StatusKind;
+  label: string;
+  onToggle: () => Promise<void>;
+}) {
+  const [pending, startTransition] = useTransition();
+
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      title={label}
+      disabled={pending}
+      onClick={() => startTransition(async () => void (await onToggle()))}
+      className={`-m-1 rounded-full p-1 transition hover:scale-110 hover:bg-base-800 focus:ring-2 focus:ring-accent-500 focus:outline-none disabled:opacity-50 ${
+        pending ? "animate-pulse" : ""
+      }`}
+    >
+      <StatusIcon kind={kind} size={22} />
+    </button>
+  );
+}
+
+const MILESTONE_OPTIONS = (Object.keys(MILESTONE_STATUS_META) as MilestoneStatus[]).map(
+  (status) => ({ value: status, label: MILESTONE_STATUS_META[status].label }),
+);
 
 export function MilestoneToggle({
   milestoneId,
@@ -73,12 +113,13 @@ export function MilestoneToggle({
   milestoneId: string;
   status: MilestoneStatus;
 }) {
+  const done = status === "COMPLETE";
   return (
-    <ToggleCheckbox
-      ariaLabel="Mark step complete"
-      checked={status === "COMPLETE"}
-      onToggle={async (next) => {
-        await setMilestoneStatus(milestoneId, next ? "COMPLETE" : "PENDING");
+    <IconToggle
+      kind={milestoneKind(status)}
+      label={done ? "Mark step not done" : "Mark step complete"}
+      onToggle={async () => {
+        await setMilestoneStatus(milestoneId, done ? "PENDING" : "COMPLETE");
       }}
     />
   );
@@ -104,9 +145,28 @@ export function MilestoneStatusPicker({
   );
 }
 
-const DOCUMENT_OPTIONS = (
-  Object.keys(DOCUMENT_STATUS_META) as DocumentStatus[]
-).map((status) => ({ value: status, label: DOCUMENT_STATUS_META[status].label }));
+const DOCUMENT_OPTIONS = (Object.keys(DOCUMENT_STATUS_META) as DocumentStatus[]).map(
+  (status) => ({ value: status, label: DOCUMENT_STATUS_META[status].label }),
+);
+
+export function DocumentToggle({
+  documentId,
+  status,
+}: {
+  documentId: string;
+  status: DocumentStatus;
+}) {
+  const received = status === "RECEIVED" || status === "APPROVED";
+  return (
+    <IconToggle
+      kind={documentKind(status)}
+      label={received ? "Mark document not received" : "Mark document received"}
+      onToggle={async () => {
+        await setDocumentStatus(documentId, received ? "NEEDED" : "RECEIVED");
+      }}
+    />
+  );
+}
 
 export function DocumentStatusPicker({
   documentId,

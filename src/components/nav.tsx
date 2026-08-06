@@ -25,13 +25,13 @@ export function Nav({ user }: { user: { name: string; email: string } | null }) 
   if (!user) return null;
 
   return (
-    <header className="no-print sticky top-0 z-30 border-b border-slate-200 bg-white/90 backdrop-blur">
+    <header className="no-print sticky top-0 z-30 border-b border-base-700/80 bg-base-900/90 backdrop-blur">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
         <Link href="/" className="flex items-center gap-2.5">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-600 text-sm font-bold text-white">
+          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent-500 text-sm font-bold text-white">
             M
           </span>
-          <span className="text-sm font-semibold tracking-tight text-slate-900">
+          <span className="text-sm font-semibold tracking-tight text-base-50">
             Mortgage CRM
           </span>
         </Link>
@@ -43,8 +43,8 @@ export function Nav({ user }: { user: { name: string; email: string } | null }) 
               href={link.href}
               className={`rounded-lg px-3 py-1.5 text-sm font-medium transition ${
                 isActive(pathname, link.href)
-                  ? "bg-blue-50 text-blue-700"
-                  : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                  ? "bg-accent-500/15 text-accent-300"
+                  : "text-base-300 hover:bg-base-800 hover:text-base-50"
               }`}
             >
               {link.label}
@@ -59,7 +59,7 @@ export function Nav({ user }: { user: { name: string; email: string } | null }) 
           <Link
             href="/account"
             title={user.email}
-            className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-xs font-semibold text-slate-600 transition hover:bg-slate-200"
+            className="flex h-8 w-8 items-center justify-center rounded-full bg-base-800 text-xs font-semibold text-base-300 transition hover:bg-base-800"
           >
             {user.name
               .split(" ")
@@ -82,7 +82,7 @@ export function Nav({ user }: { user: { name: string; email: string } | null }) 
       </div>
 
       {open ? (
-        <nav className="border-t border-slate-200 bg-white px-4 py-2 md:hidden">
+        <nav className="border-t border-base-700/80 bg-base-850 px-4 py-2 md:hidden">
           {LINKS.map((link) => (
             <Link
               key={link.href}
@@ -90,8 +90,8 @@ export function Nav({ user }: { user: { name: string; email: string } | null }) 
               onClick={() => setOpen(false)}
               className={`block rounded-lg px-3 py-2 text-sm font-medium ${
                 isActive(pathname, link.href)
-                  ? "bg-blue-50 text-blue-700"
-                  : "text-slate-600 hover:bg-slate-100"
+                  ? "bg-accent-500/15 text-accent-300"
+                  : "text-base-300 hover:bg-base-800"
               }`}
             >
               {link.label}
@@ -100,14 +100,14 @@ export function Nav({ user }: { user: { name: string; email: string } | null }) 
           <Link
             href="/account"
             onClick={() => setOpen(false)}
-            className="block rounded-lg px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100"
+            className="block rounded-lg px-3 py-2 text-sm font-medium text-base-300 hover:bg-base-800"
           >
             Account — {user.name}
           </Link>
           <Link
             href="/loans/new"
             onClick={() => setOpen(false)}
-            className="mt-2 block rounded-lg bg-blue-600 px-3 py-2 text-center text-sm font-medium text-white"
+            className="mt-2 block rounded-lg bg-accent-500 px-3 py-2 text-center text-sm font-medium text-white"
           >
             New Loan
           </Link>

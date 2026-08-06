@@ -94,16 +94,16 @@ export default async function PartnerDetailPage({
                 />
               </div>
             ) : (
-              <ul className="divide-y divide-slate-100">
+              <ul className="divide-y divide-base-800">
                 {partner.loans.map((loan) => (
                   <li key={loan.id}>
                     <Link
                       href={`/loans/${loan.id}`}
-                      className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 transition hover:bg-slate-50"
+                      className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 transition hover:bg-base-800/60"
                     >
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="text-sm font-medium text-slate-900">
+                          <span className="text-sm font-medium text-base-50">
                             {fullName(loan.client)}
                           </span>
                           <Badge tone={LOAN_STAGE_META[loan.stage].tone}>
@@ -115,12 +115,12 @@ export default async function PartnerDetailPage({
                             </Badge>
                           ) : null}
                         </div>
-                        <p className="mt-0.5 text-xs text-slate-500">
+                        <p className="mt-0.5 text-xs text-base-400">
                           {loan.loanNumber} · {LOAN_TYPE_META[loan.loanType].short}
                           {loan.fundedDate ? ` · funded ${formatDate(loan.fundedDate)}` : ""}
                         </p>
                       </div>
-                      <span className="text-sm font-semibold text-slate-900">
+                      <span className="text-sm font-semibold text-base-50">
                         {formatCurrency(loan.loanAmount)}
                       </span>
                     </Link>
@@ -139,10 +139,10 @@ export default async function PartnerDetailPage({
           <Card title="Contact">
             <dl className="space-y-2.5">
               <div>
-                <dt className="text-xs font-medium text-slate-500">Email</dt>
-                <dd className="mt-0.5 text-sm text-slate-900">
+                <dt className="text-xs font-medium text-base-400">Email</dt>
+                <dd className="mt-0.5 text-sm text-base-50">
                   {partner.email ? (
-                    <a href={`mailto:${partner.email}`} className="text-blue-600 hover:underline">
+                    <a href={`mailto:${partner.email}`} className="text-accent-400 hover:underline">
                       {partner.email}
                     </a>
                   ) : (
@@ -151,15 +151,15 @@ export default async function PartnerDetailPage({
                 </dd>
               </div>
               <div>
-                <dt className="text-xs font-medium text-slate-500">Phone</dt>
-                <dd className="mt-0.5 text-sm text-slate-900">
+                <dt className="text-xs font-medium text-base-400">Phone</dt>
+                <dd className="mt-0.5 text-sm text-base-50">
                   {formatPhone(partner.phone)}
                 </dd>
               </div>
               {partner.notes ? (
                 <div>
-                  <dt className="text-xs font-medium text-slate-500">Notes</dt>
-                  <dd className="mt-0.5 text-sm whitespace-pre-wrap text-slate-900">
+                  <dt className="text-xs font-medium text-base-400">Notes</dt>
+                  <dd className="mt-0.5 text-sm whitespace-pre-wrap text-base-50">
                     {partner.notes}
                   </dd>
                 </div>
@@ -169,14 +169,14 @@ export default async function PartnerDetailPage({
 
           <Card title={`Referred clients (${partner.clients.length})`}>
             {partner.clients.length === 0 ? (
-              <p className="text-sm text-slate-500">No clients attributed yet.</p>
+              <p className="text-sm text-base-400">No clients attributed yet.</p>
             ) : (
               <ul className="space-y-2">
                 {partner.clients.map((client) => (
                   <li key={client.id}>
                     <Link
                       href={`/clients/${client.id}`}
-                      className="text-sm text-blue-600 hover:underline"
+                      className="text-sm text-accent-400 hover:underline"
                     >
                       {fullName(client)}
                     </Link>

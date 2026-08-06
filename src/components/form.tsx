@@ -63,7 +63,7 @@ export function ActionSelect<T extends string>({
   ariaLabel?: string;
 }) {
   const [pending, startTransition] = useTransition();
-  const toneClass = tone ? TONE_CLASSES[tone] : "bg-white text-slate-700 ring-slate-300";
+  const toneClass = tone ? TONE_CLASSES[tone] : "bg-base-850 text-base-200 ring-base-600";
 
   return (
     <select
@@ -76,10 +76,10 @@ export function ActionSelect<T extends string>({
           await onSelect(next);
         });
       }}
-      className={`cursor-pointer rounded-full py-1 pr-7 pl-2.5 text-xs font-medium ring-1 ring-inset outline-none transition focus:ring-2 focus:ring-blue-500 disabled:opacity-60 ${toneClass} ${className}`}
+      className={`cursor-pointer rounded-full py-1 pr-7 pl-2.5 text-xs font-medium ring-1 ring-inset outline-none transition focus:ring-2 focus:ring-accent-500 disabled:opacity-60 ${toneClass} ${className}`}
     >
       {options.map((option) => (
-        <option key={option.value} value={option.value} className="bg-white text-slate-900">
+        <option key={option.value} value={option.value} className="bg-base-850 text-base-50">
           {option.label}
         </option>
       ))}
@@ -111,7 +111,7 @@ export function ToggleCheckbox({
           await onToggle(next);
         });
       }}
-      className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer rounded border-slate-300 text-blue-600 focus:ring-2 focus:ring-blue-500 disabled:opacity-50"
+      className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer rounded border-base-700 text-accent-400 focus:ring-2 focus:ring-accent-500 disabled:opacity-50"
     />
   );
 }

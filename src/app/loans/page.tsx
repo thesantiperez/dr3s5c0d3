@@ -12,6 +12,7 @@ import {
 } from "@/lib/constants";
 import { calculateLtv, formatCurrency, formatDate, fullName, toNumber } from "@/lib/format";
 import { Badge, Card, EmptyState, PageHeader } from "@/components/ui";
+import { MissingChip } from "@/components/blockers";
 import { SearchInput } from "@/components/form";
 import type { LoanStage, LoanStatus, LoanType, Prisma } from "@/generated/prisma/client";
 
@@ -113,8 +114,8 @@ export default async function LoansPage({
               href={buildHref({ stage: undefined })}
               className={`rounded-full px-3 py-1 text-xs font-medium ring-1 ring-inset transition ${
                 stage
-                  ? "bg-white text-slate-600 ring-slate-300 hover:bg-slate-50"
-                  : "bg-slate-900 text-white ring-slate-900"
+                  ? "bg-base-850 text-base-300 ring-base-600 hover:bg-base-800/60"
+                  : "bg-accent-500 text-white ring-accent-500"
               }`}
             >
               All stages
@@ -125,8 +126,8 @@ export default async function LoansPage({
                 href={buildHref({ stage: stage === option ? undefined : option })}
                 className={`rounded-full px-3 py-1 text-xs font-medium ring-1 ring-inset transition ${
                   stage === option
-                    ? "bg-slate-900 text-white ring-slate-900"
-                    : "bg-white text-slate-600 ring-slate-300 hover:bg-slate-50"
+                    ? "bg-accent-500 text-white ring-accent-500"
+                    : "bg-base-850 text-base-300 ring-base-600 hover:bg-base-800/60"
                 }`}
               >
                 {LOAN_STAGE_META[option].label}
@@ -135,7 +136,7 @@ export default async function LoansPage({
           </div>
 
           {(stage || status || loanType || query) && (
-            <Link href="/loans" className="text-xs font-medium text-blue-600 hover:underline">
+            <Link href="/loans" className="text-xs font-medium text-accent-400 hover:underline">
               Clear filters
             </Link>
           )}
@@ -157,7 +158,7 @@ export default async function LoansPage({
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-slate-200 text-left text-xs font-medium tracking-wide text-slate-500 uppercase">
+                <tr className="border-b border-base-700/80 text-left text-xs font-medium tracking-wide text-base-400 uppercase">
                   <th className="px-5 py-3">Borrower</th>
                   <th className="px-5 py-3">Loan</th>
                   <th className="px-5 py-3 text-right">Amount</th>
@@ -168,7 +169,7 @@ export default async function LoansPage({
                   <th className="px-5 py-3 text-right">Docs</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-base-800">
                 {loans.map((loan) => {
                   const ltv = calculateLtv(loan);
                   const outstanding = loan.documents.filter(
@@ -177,31 +178,31 @@ export default async function LoansPage({
                   ).length;
 
                   return (
-                    <tr key={loan.id} className="transition hover:bg-slate-50">
+                    <tr key={loan.id} className="transition hover:bg-base-800/60">
                       <td className="px-5 py-3">
                         <Link
                           href={`/loans/${loan.id}`}
-                          className="font-medium text-slate-900 hover:text-blue-600"
+                          className="font-medium text-base-50 hover:text-accent-400"
                         >
                           {fullName(loan.client)}
                         </Link>
-                        <div className="text-xs text-slate-500">{loan.loanNumber}</div>
+                        <div className="text-xs text-base-400">{loan.loanNumber}</div>
                       </td>
                       <td className="px-5 py-3">
-                        <div className="text-slate-700">
+                        <div className="text-base-200">
                           {LOAN_TYPE_META[loan.loanType].short}
                         </div>
-                        <div className="text-xs text-slate-500">
+                        <div className="text-xs text-base-400">
                           {LOAN_PROGRAM_LABELS[loan.loanProgram]}
                         </div>
                       </td>
-                      <td className="px-5 py-3 text-right font-medium tabular-nums text-slate-900">
+                      <td className="px-5 py-3 text-right font-medium tabular-nums text-base-50">
                         {formatCurrency(loan.loanAmount)}
                       </td>
-                      <td className="px-5 py-3 text-right tabular-nums text-slate-700">
+                      <td className="px-5 py-3 text-right tabular-nums text-base-200">
                         {loan.interestRate ? `${toNumber(loan.interestRate)}%` : "—"}
                       </td>
-                      <td className="px-5 py-3 text-right tabular-nums text-slate-700">
+                      <td className="px-5 py-3 text-right tabular-nums text-base-200">
                         {ltv !== null ? `${ltv.toFixed(1)}%` : "—"}
                       </td>
                       <td className="px-5 py-3">
@@ -216,15 +217,11 @@ export default async function LoansPage({
                           ) : null}
                         </div>
                       </td>
-                      <td className="px-5 py-3 whitespace-nowrap text-slate-700">
+                      <td className="px-5 py-3 whitespace-nowrap text-base-200">
                         {formatDate(loan.targetCloseDate)}
                       </td>
                       <td className="px-5 py-3 text-right">
-                        {outstanding > 0 ? (
-                          <Badge tone="amber">{outstanding} out</Badge>
-                        ) : (
-                          <Badge tone="emerald">Complete</Badge>
-                        )}
+                        <MissingChip count={outstanding} />
                       </td>
                     </tr>
                   );

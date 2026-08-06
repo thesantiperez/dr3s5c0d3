@@ -48,6 +48,33 @@ Approval → Clear to Close → Closing → Funded`
 
 Moving a loan to Funded closes it out and marks the borrower a past client.
 
+### Reading status at a glance
+
+The interface is dark with a rose-tinted background and a pink accent, and it is
+built so state never has to be decoded:
+
+| Mark | Meaning |
+| --- | --- |
+| Solid green ✓ | Done — step complete, document received or approved |
+| Solid red ✗ | Missing — document not received, step blocked, task overdue |
+| Amber ◷ | Waiting on someone else — document requested, not back yet |
+| Blue half-ring | In progress |
+| Dashed grey ring | Not started |
+
+Every status pairs a **distinct shape with a distinct colour**, so nothing
+depends on colour alone. Rows carry a coloured left edge in the same language,
+section headers summarise as `✓ All in` or `✗ 3 missing`, and the stage rail
+fills green behind the loan with the current stage marked in pink.
+
+Each loan page opens with a **What's missing** panel — one list of every
+outstanding document, blocked step, unstarted step at the current stage, overdue
+task, and an imminent rate-lock expiry — so nothing has to be hunted for across
+three checklists.
+
+Pink is reserved for interactive things (buttons, links, current stage) so it
+never competes with the red used for "missing". Animation respects
+`prefers-reduced-motion`.
+
 ### Access
 
 Every route requires a login. Sessions are a signed JWT in an httpOnly,
@@ -141,8 +168,14 @@ scripts/
   import.ts            CSV import for clients and loans
 src/
   middleware.ts        Requires a session on every route but /login
-  app/                 Routes: dashboard, pipeline, loans, clients, tasks, partners
-  components/          UI and client components (forms, inline status pickers)
+  app/
+    globals.css        Dark palette and component classes — theme lives here
+    …                  Routes: dashboard, pipeline, loans, clients, tasks, partners
+  components/
+    icons.tsx          Status icon shapes (✓ ✗ ◷ …)
+    status.tsx         Maps every status to one icon + colour + row tint
+    blockers.tsx       The "What's missing" panel
+    …                  Forms and inline status pickers
   lib/
     db.ts              Prisma client, via the pg driver adapter
     auth.ts            Server-side session lookup
@@ -166,6 +199,19 @@ part of the app most worth tailoring.
 Changing a template does not touch existing loans. To pull new template items
 into a loan already in flight, use **Sync from template** on the loan page; it
 adds anything missing and leaves completed work alone.
+
+The defaults ship with 30+ base steps and ~16 base documents, plus extras per
+loan type (purchase contract, payoff statement, draw schedule…) and per program
+(VA COE, FHA case number, USDA income limits, Non-QM bank statements). If your
+brokerage follows a different list, replace these arrays and every new loan
+picks it up.
+
+### Changing the colours
+
+The whole palette is the `@theme` block at the top of `src/app/globals.css`.
+`--color-base-*` are the surfaces, `--color-accent-*` the pink, and
+`--color-go/stop/wait-*` the green/red/amber status colours. Change them there
+and the entire app follows.
 
 ---
 

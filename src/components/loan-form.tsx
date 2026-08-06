@@ -376,12 +376,12 @@ export function LoanForm({
           </Field>
         </div>
 
-        <label className="mt-4 flex items-center gap-2 text-sm text-slate-700">
+        <label className="mt-4 flex items-center gap-2 text-sm text-base-200">
           <input
             type="checkbox"
             name="rateLocked"
             defaultChecked={loan?.rateLocked ?? false}
-            className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+            className="h-4 w-4 rounded border-base-700 text-accent-400 focus:ring-accent-500"
           />
           Rate is locked
         </label>
@@ -496,25 +496,25 @@ export function LoanForm({
 
       {mode === "create" ? (
         <Card title="Checklists">
-          <p className="text-sm text-slate-600">
+          <p className="text-sm text-base-300">
             New loans start with a step-by-step closing checklist and a document
             checklist built from the loan type and program you chose above.
           </p>
           <div className="mt-3 space-y-2">
-            <label className="flex items-center gap-2 text-sm text-slate-700">
+            <label className="flex items-center gap-2 text-sm text-base-200">
               <input
                 type="checkbox"
                 name="seedChecklists"
                 defaultChecked
-                className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                className="h-4 w-4 rounded border-base-700 text-accent-400 focus:ring-accent-500"
               />
               Create the standard steps and document checklist
             </label>
-            <label className="flex items-center gap-2 text-sm text-slate-700">
+            <label className="flex items-center gap-2 text-sm text-base-200">
               <input
                 type="checkbox"
                 name="selfEmployed"
-                className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                className="h-4 w-4 rounded border-base-700 text-accent-400 focus:ring-accent-500"
               />
               Borrower is self-employed (adds business tax returns, P&amp;L, etc.)
             </label>
