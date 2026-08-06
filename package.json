@@ -13,7 +13,8 @@
     "db:studio": "prisma studio",
     "db:reset": "prisma migrate reset --force",
     "create-user": "tsx scripts/create-user.ts",
-    "import": "tsx scripts/import.ts"
+    "import": "tsx scripts/import.ts",
+    "build:schema-sql": "tsx scripts/build-schema-sql.ts"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"

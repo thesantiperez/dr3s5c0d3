@@ -16,7 +16,10 @@ import { hashPassword, validatePasswordStrength } from "../src/lib/password";
  * your shell history; prefer the interactive prompt where you can.
  */
 
-const connectionString = process.env.DATABASE_URL;
+const connectionString =
+  process.env.DATABASE_URL ||
+  process.env.POSTGRES_PRISMA_URL ||
+  process.env.POSTGRES_URL;
 if (!connectionString) {
   console.error("DATABASE_URL is not set. Copy .env.example to .env first.");
   process.exit(1);

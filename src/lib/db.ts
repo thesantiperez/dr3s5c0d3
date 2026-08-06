@@ -1,15 +1,13 @@
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "@/generated/prisma/client";
+import { MISSING_DATABASE_URL_MESSAGE, resolveDatabaseUrl } from "@/lib/env";
 
-const connectionString = process.env.DATABASE_URL;
+type Client = PrismaClient;
 
-if (!connectionString) {
-  throw new Error(
-    "DATABASE_URL is not set. Copy .env.example to .env and fill in your Postgres connection string.",
-  );
-}
+function createPrismaClient(): Client {
+  const connectionString = resolveDatabaseUrl();
+  if (!connectionString) throw new Error(MISSING_DATABASE_URL_MESSAGE);
 
-function createPrismaClient() {
   return new PrismaClient({
     adapter: new PrismaPg({ connectionString }),
     log: process.env.NODE_ENV === "development" ? ["warn", "error"] : ["error"],
@@ -18,12 +16,25 @@ function createPrismaClient() {
 
 // Next.js hot-reloads modules in dev, which would otherwise open a new pool on
 // every edit until Postgres refuses connections.
-const globalForPrisma = globalThis as unknown as {
-  prisma: ReturnType<typeof createPrismaClient> | undefined;
-};
+const globalForPrisma = globalThis as unknown as { prisma?: Client };
 
-export const db = globalForPrisma.prisma ?? createPrismaClient();
+let client: Client | undefined = globalForPrisma.prisma;
 
-if (process.env.NODE_ENV !== "production") {
-  globalForPrisma.prisma = db;
+/**
+ * Built on first use rather than at import time, so a missing or wrong
+ * connection string surfaces as a handled error on the setup page instead of
+ * crashing every route.
+ */
+function getClient(): Client {
+  if (!client) {
+    client = createPrismaClient();
+    if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = client;
+  }
+  return client;
 }
+
+export const db = new Proxy({} as Client, {
+  get(_target, prop, receiver) {
+    return Reflect.get(getClient(), prop, receiver);
+  },
+});

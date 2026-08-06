@@ -7,8 +7,9 @@ referral partners.
 Built with Next.js 15 (App Router, server actions), TypeScript, Prisma 7, and
 PostgreSQL.
 
-**→ [SETUP.md](SETUP.md) is the step-by-step guide to getting it running,
-creating your login, and importing your existing pipeline.**
+**→ [SETUP.md](SETUP.md) gets it running in about ten minutes with no terminal:
+deploy to Vercel, add a Supabase database from the Storage tab, then the app
+creates its own tables and first account from a setup page in the browser.**
 
 ---
 

@@ -2,19 +2,26 @@ import "dotenv/config";
 import { defineConfig } from "prisma/config";
 
 /**
- * Prisma 7 keeps connection URLs out of schema.prisma. This config is what the
- * CLI (migrate / db push / studio) connects with; the running app connects
- * through the driver adapter in src/lib/db.ts instead.
+ * Prisma 7 keeps connection URLs out of schema.prisma. This is what the CLI
+ * (migrate / db push / studio) connects with; the running app connects through
+ * the driver adapter in src/lib/db.ts instead.
  *
- * On Supabase the app should use the pooled connection (DATABASE_URL) while
- * migrations need a direct one, since PgBouncer in transaction mode cannot run
- * DDL — hence DIRECT_URL takes precedence here when it is set.
+ * Accepts the variable names Vercel's Supabase integration injects as well as
+ * DATABASE_URL, so the CLI works against a marketplace-provisioned database
+ * without anything being renamed by hand. Migrations prefer a direct
+ * connection because pooled ones in transaction mode cannot run DDL.
  */
-const migrationUrl = process.env.DIRECT_URL || process.env.DATABASE_URL;
+const migrationUrl =
+  process.env.DIRECT_URL ||
+  process.env.POSTGRES_URL_NON_POOLING ||
+  process.env.DATABASE_URL ||
+  process.env.POSTGRES_PRISMA_URL ||
+  process.env.POSTGRES_URL;
 
 if (!migrationUrl) {
   throw new Error(
-    "DATABASE_URL is not set. Copy .env.example to .env and fill in your Postgres connection string.",
+    "No database connection string found. Set DATABASE_URL in .env (copy .env.example), " +
+      "or connect a Supabase database through the Vercel marketplace.",
   );
 }
 

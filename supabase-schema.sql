@@ -1,10 +1,12 @@
 -- Mortgage CRM — complete database schema
 --
--- Paste this whole file into the Supabase SQL Editor and press Run.
--- It creates every table, type, and index the app needs, and records the
--- migrations as applied so the Prisma CLI stays in sync if you ever use it.
+-- Generated from prisma/migrations by scripts/build-schema-sql.ts.
+-- Do not edit by hand; run `npm run build:schema-sql` instead.
 --
--- Safe to run once on an empty project. Running it twice will error on the
+-- The app can install this for you from its setup page. To do it manually,
+-- paste this whole file into the Supabase SQL Editor and press Run.
+--
+-- Safe to run once on an empty database. Running it twice errors on the
 -- already-existing types, which is harmless — nothing is deleted.
 
 -- ===== 20260805201751_init =====
@@ -398,4 +400,3 @@ ON CONFLICT DO NOTHING;
 INSERT INTO "_prisma_migrations" (id, checksum, finished_at, migration_name, applied_steps_count)
 VALUES (gen_random_uuid()::text, 'e1ca993cd85df27c162840dbed79168f74df200c11d34257158f95e8a0a74cda', now(), '20260805205029_add_user_auth', 1)
 ON CONFLICT DO NOTHING;
-
