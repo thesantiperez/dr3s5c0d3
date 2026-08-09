@@ -3,7 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { db } from "@/lib/db";
-import { resolveDatabaseUrl } from "@/lib/env";
+import { describeDatabaseEnv, resolveDatabaseUrl } from "@/lib/env";
 import { SetupForm } from "@/components/setup-form";
 import { InstallSchemaPanel } from "@/components/install-panel";
 import { CheckIcon, XIcon } from "@/components/icons";
@@ -93,6 +93,8 @@ export default async function SetupPage() {
                     {detail}
                   </p>
                 ) : null}
+
+                <EnvDiagnostic />
               </div>
             </div>
           </div>
@@ -125,6 +127,52 @@ export default async function SetupPage() {
         </p>
       </div>
     </div>
+  );
+}
+
+/**
+ * Lists which database-ish environment variables the platform actually set.
+ * Names only — a connection string contains the database password, so values
+ * are never rendered.
+ */
+function EnvDiagnostic() {
+  const vars = describeDatabaseEnv();
+
+  return (
+    <details className="mt-4 rounded-lg bg-base-900 p-3">
+      <summary className="cursor-pointer text-xs font-medium text-base-300">
+        What the app can see ({vars.length} database{" "}
+        {vars.length === 1 ? "setting" : "settings"})
+      </summary>
+
+      {vars.length === 0 ? (
+        <p className="mt-2 text-xs text-base-400">
+          No database settings at all. Either the database was never attached to
+          this project, or it was added after the current deployment was built —
+          redeploy to pick it up.
+        </p>
+      ) : (
+        <>
+          <ul className="mt-2 space-y-1">
+            {vars.map((entry) => (
+              <li
+                key={entry.name}
+                className="flex items-start gap-2 font-mono text-xs text-base-300"
+              >
+                <span className={entry.looksLikeUrl ? "text-go-400" : "text-base-500"}>
+                  {entry.looksLikeUrl ? "✓" : "·"}
+                </span>
+                <span className="break-all">{entry.name}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-2 text-xs text-base-500">
+            ✓ marks a value that looks like a Postgres connection string. Values
+            are never shown — they contain your database password.
+          </p>
+        </>
+      )}
+    </details>
   );
 }
 
